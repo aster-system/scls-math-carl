@@ -329,7 +329,7 @@ namespace scls {
         // Class representating a physic engine
     public:
         // Class representing a vector field
-        struct Vector_Field{Vector_Field(std::shared_ptr<Formula_Base> x, std::shared_ptr<Formula_Base> y){a_x = x;a_y = y;};std::shared_ptr<Formula_Base> a_x;std::shared_ptr<Formula_Base> a_y;};
+        struct Vector_Field{Vector_Field(std::shared_ptr<Formula_Base_Template<Double>> x, std::shared_ptr<Formula_Base_Template<Double>> y){a_x = x;a_y = y;};std::shared_ptr<Formula_Base_Template<Double>> a_x;std::shared_ptr<Formula_Base_Template<Double>> a_y;};
 
         // Physic_Engine constructor
         Physic_Engine(){};
@@ -359,7 +359,7 @@ namespace scls {
         Raycast_Result raycast(double x_start, double y_start, double x_direction, double y_direction, double distance);
 
         // Creates a new field
-        void new_vector_field_acceleration(std::shared_ptr<Formula_Base> x, std::shared_ptr<Formula_Base> y);
+        void new_vector_field_acceleration(std::shared_ptr<Formula_Base_Template<Double>> x, std::shared_ptr<Formula_Base_Template<Double>> y);
 
         // Soft reset the engine
         void soft_reset(double used_delta_time);

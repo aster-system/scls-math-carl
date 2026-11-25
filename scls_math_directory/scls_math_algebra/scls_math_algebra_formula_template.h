@@ -46,9 +46,9 @@ namespace scls {
         struct Formula_Unknown : public Algebra_Element::__Algebra_Unknown {
             std::shared_ptr<Formula_Base_Template<T>> value = std::make_shared<Formula_Base_Template<T>>(std::make_shared<T>(0));
 
-            void set_value(std::shared_ptr<Formula_Base_Template<T>> e);
-            void set_value(std::shared_ptr<T> e);
-            void set_value(T e);
+            void set_value(std::shared_ptr<Formula_Base_Template<T>> e){value=e;};
+            void set_value(std::shared_ptr<T> e){value=std::make_shared<Formula_Base_Template<T>>(e);};
+            void set_value(T e){set_value(std::make_shared<Fraction>(e));};
         };
         class Unknowns_Container : public Algebra_Element::Unknowns_Container {
 		public:

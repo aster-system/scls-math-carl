@@ -608,14 +608,14 @@ namespace scls {
     //******************
 
     // Apply a force from a field 2D
-    void apply_force_from_field_2d(scls::Physic_Object* object, scls::Formula_Base* formula_x, scls::Formula_Base* formula_y, double delta_time) {
+    void apply_force_from_field_2d(scls::Physic_Object* object, scls::Formula_Base_Template<Double>* formula_x, scls::Formula_Base_Template<Double>* formula_y, double delta_time) {
         double current_x = object->attached_transform()->x();
         double current_y = object->attached_transform()->y();
 
         // Get the needed vector
-        scls::Fraction current_value_x = *formula_x->replace_unknowns("x", scls::Fraction::from_double(current_x)).get()->replace_unknowns("y", scls::Fraction::from_double(current_y)).get()->value<scls::Fraction>();
-        scls::Fraction current_value_y = *formula_y->replace_unknowns("x", scls::Fraction::from_double(current_x)).get()->replace_unknowns("y", scls::Fraction::from_double(current_y)).get()->value<scls::Fraction>();
-        object->apply_force(scls::Point_2D(current_value_x.to_double(), current_value_y.to_double()) * delta_time);
+        double current_value_x = formula_x->replace_unknowns("x", current_x).get()->replace_unknowns("y", current_y).get()->value_to_double();
+        double current_value_y = formula_y->replace_unknowns("x", current_x).get()->replace_unknowns("y", current_y).get()->value_to_double();
+        object->apply_force(scls::Point_2D(current_value_x, current_value_y) * delta_time);
     }
 
     // Check the physic object to delete
@@ -674,7 +674,7 @@ namespace scls {
     }
 
     // Creates a new field
-    void Physic_Engine::new_vector_field_acceleration(std::shared_ptr<Formula_Base> x, std::shared_ptr<Formula_Base> y){a_vector_fields_acceleration.push_back(Vector_Field(x, y));}
+    void Physic_Engine::new_vector_field_acceleration(std::shared_ptr<Formula_Base_Template<Double>> x, std::shared_ptr<Formula_Base_Template<Double>> y){a_vector_fields_acceleration.push_back(Vector_Field(x, y));}
 
     // Returns a physic case by its coordinates
     Physic_Object::Physic_Case* Physic_Engine::physic_case(int x, int y){

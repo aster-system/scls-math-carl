@@ -56,16 +56,16 @@ namespace scls {
             bool contains_unknown_here(std::string name);
             bool contains_unknown(std::string name);
             // Creates a unknown
-            Formula_Base::Formula_Unknown* create_unknown(std::string name);
-            std::shared_ptr<Formula_Base::Formula_Unknown> create_unknown_shared_ptr(std::string name);
+            Formula_Base_Template<Double>::Formula_Unknown* create_unknown(std::string name);
+            std::shared_ptr<Formula_Base_Template<Double>::Formula_Unknown> create_unknown_shared_ptr(std::string name);
             // Sets the value of an unknown by its name
             void set_unknown_value_by_name(std::string name, Fraction new_value);
-            void set_unknown_value_by_name(std::string name, std::shared_ptr<Formula_Base> new_value);
+            void set_unknown_value_by_name(std::string name, std::shared_ptr<Formula_Base_Template<Double>> new_value);
             // Returns a value by its name
             scls::Fraction value_by_name(std::string name)const;
             // Returns a unknown by its name
-            Formula_Base::Formula_Unknown* unknown_by_name(std::string name)const;
-            std::shared_ptr<Formula_Base::Formula_Unknown> unknown_shared_ptr_by_name(std::string name)const;
+            Formula_Base_Template<Double>::Formula_Unknown* unknown_by_name(std::string name)const;
+            std::shared_ptr<Formula_Base_Template<Double>::Formula_Unknown> unknown_shared_ptr_by_name(std::string name)const;
 
             // Getters and setters
             inline Namespace* parent() const {return a_parent.lock().get();};
@@ -77,7 +77,7 @@ namespace scls {
             std::weak_ptr<Namespace> a_parent;
 
             // Variables
-            std::shared_ptr<Formula_Base::Unknowns_Container> a_unknowns = std::make_shared<Formula_Base::Unknowns_Container>();
+            std::shared_ptr<Formula_Base_Template<Double>::Unknowns_Container> a_unknowns = std::make_shared<Formula_Base_Template<Double>::Unknowns_Container>();
         };
 
         // Math_Environment constructor
@@ -111,25 +111,25 @@ namespace scls {
 
         // Handle unknowns
         // Creates a unknown
-        Formula_Base::Formula_Unknown* create_unknown(std::string name);
-        std::shared_ptr<Formula_Base::Formula_Unknown> create_unknown_shared_ptr(std::string name);
+        Formula_Base_Template<Double>::Formula_Unknown* create_unknown(std::string name);
+        std::shared_ptr<Formula_Base_Template<Double>::Formula_Unknown> create_unknown_shared_ptr(std::string name);
         // Sets the value of an unknown by its name
         void set_unknown_value_by_name(std::string name, Fraction new_value);
-        void set_unknown_value_by_name(std::string name, std::shared_ptr<Formula_Base> new_value);
+        void set_unknown_value_by_name(std::string name, std::shared_ptr<Formula_Base_Template<Double>> new_value);
         // Returns a value by its name
         Fraction value_by_name(std::string name)const;
         // Returns a unknown by its name
-        Formula_Base::Formula_Unknown* unknown_by_name(std::string name)const;
-        std::shared_ptr<Formula_Base::Formula_Unknown> unknown_shared_ptr_by_name(std::string name)const;
+        Formula_Base_Template<Double>::Formula_Unknown* unknown_by_name(std::string name)const;
+        std::shared_ptr<Formula_Base_Template<Double>::Formula_Unknown> unknown_shared_ptr_by_name(std::string name)const;
 
         // Returns a formula value
-        virtual std::shared_ptr<Formula_Base> value_formula(std::string base)const;
+        virtual std::shared_ptr<Formula_Base_Template<Double>> value_formula(std::string base)const;
 
         // Returns a number value
         double value_double(std::string base)const;
-        Fraction value_number(std::string base)const;
+        Fraction value_fraction(std::string base)const;
         // Returns a point 2D value
-        Point_2D_Formula value_point_2d(std::string base) const;
+        Point_2D value_point_2d(std::string base) const;
 
         // Namespaces
         // Add a namespace in the stack
@@ -144,8 +144,8 @@ namespace scls {
         // Getters and setters
         inline int namespaces_size() const {return a_namespaces_size;};
         inline std::vector<int>& repetitions() {return a_repetitions;};
-        inline Formula_Base::Unknowns_Container* unknowns(){return a_unknowns.get();};
-        inline std::shared_ptr<Formula_Base::Unknowns_Container> unknowns_shared_ptr(){return a_unknowns;};
+        inline Formula_Base_Template<Double>::Unknowns_Container* unknowns(){return a_unknowns.get();};
+        inline std::shared_ptr<Formula_Base_Template<Double>::Unknowns_Container> unknowns_shared_ptr(){return a_unknowns;};
 
     private:
 
@@ -155,7 +155,7 @@ namespace scls {
         // Repetitions
         std::vector<int> a_repetitions;
         // Variables
-        std::shared_ptr<Formula_Base::Unknowns_Container> a_unknowns = std::make_shared<Formula_Base::Unknowns_Container>();
+        std::shared_ptr<Formula_Base_Template<Double>::Unknowns_Container> a_unknowns = std::make_shared<Formula_Base_Template<Double>::Unknowns_Container>();
     };
 
     // Use parsers methods outside the class

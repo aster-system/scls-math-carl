@@ -43,16 +43,16 @@ namespace scls {
     bool Math_Environment::Namespace::contains_unknown_here(std::string name){return a_unknowns.get()->contains_unknown_by_name(name);};
     bool Math_Environment::Namespace::contains_unknown(std::string name){if(parent() != 0 && parent()->contains_unknown(name)){return true;}return contains_unknown_here(name);};
     // Creates a unknown
-    Formula_Base::Formula_Unknown* Math_Environment::Namespace::create_unknown(std::string name){return a_unknowns.get()->create_unknown(name);};
-    std::shared_ptr<Formula_Base::Formula_Unknown> Math_Environment::Namespace::create_unknown_shared_ptr(std::string name){return a_unknowns.get()->create_unknown_shared_ptr(name);};
+    Formula_Base_Template<Double>::Formula_Unknown* Math_Environment::Namespace::create_unknown(std::string name){return a_unknowns.get()->create_unknown(name);};
+    std::shared_ptr<Formula_Base_Template<Double>::Formula_Unknown> Math_Environment::Namespace::create_unknown_shared_ptr(std::string name){return a_unknowns.get()->create_unknown_shared_ptr(name);};
     // Sets the value of an unknown by its name
-    void Math_Environment::Namespace::set_unknown_value_by_name(std::string name, Fraction new_value){set_unknown_value_by_name(name, Formula_Base::new_formula(new_value));}
-    void Math_Environment::Namespace::set_unknown_value_by_name(std::string name, std::shared_ptr<Formula_Base> new_value){reinterpret_cast<Formula_Base::Formula_Unknown*>(create_unknown(name))->value = new_value;}
+    void Math_Environment::Namespace::set_unknown_value_by_name(std::string name, Fraction new_value){set_unknown_value_by_name(name, Formula_Base_Template<Double>::new_formula(new_value.to_double()));}
+    void Math_Environment::Namespace::set_unknown_value_by_name(std::string name, std::shared_ptr<Formula_Base_Template<Double>> new_value){reinterpret_cast<Formula_Base_Template<Double>::Formula_Unknown*>(create_unknown(name))->value = new_value;}
     // Returns a value by its name
-    Fraction Math_Environment::Namespace::value_by_name(std::string name)const{Formula_Base::Formula_Unknown*unknown=unknown_by_name(name);if(unknown==0||unknown->value.get()==0){return 0;}return (*unknown->value.get()->value<scls::Fraction>());};
+    Fraction Math_Environment::Namespace::value_by_name(std::string name)const{Formula_Base_Template<Double>::Formula_Unknown*unknown=unknown_by_name(name);if(unknown==0||unknown->value.get()==0){return 0;}return Fraction::from_double(unknown->value.get()->value_to_double());};
     // Returns a unknown by its name
-    Formula_Base::Formula_Unknown* Math_Environment::Namespace::unknown_by_name(std::string name)const{return a_unknowns.get()->unknown_by_name(name);};
-    std::shared_ptr<Formula_Base::Formula_Unknown> Math_Environment::Namespace::unknown_shared_ptr_by_name(std::string name)const{return a_unknowns.get()->unknown_shared_ptr_by_name(name);};
+    Formula_Base_Template<Double>::Formula_Unknown* Math_Environment::Namespace::unknown_by_name(std::string name)const{return a_unknowns.get()->unknown_by_name(name);};
+    std::shared_ptr<Formula_Base_Template<Double>::Formula_Unknown> Math_Environment::Namespace::unknown_shared_ptr_by_name(std::string name)const{return a_unknowns.get()->unknown_shared_ptr_by_name(name);};
 
     //*********
 	//
@@ -86,12 +86,12 @@ namespace scls {
     void Math_Environment::set_repetition(int value){if(static_cast<int>(a_repetitions.size()) > 0){a_repetitions[a_repetitions.size() - 1] = value;}};
 
     // Returns a formula value
-    std::shared_ptr<Formula_Base> Math_Environment::value_formula(std::string base)const{std::shared_ptr<Formula_Base> new_object = std::make_shared<Formula_Base>();string_to_algebra_element(this, new_object.get(), base, new_object.get()->operators().operators());return new_object.get()->replace_unknowns(a_unknowns.get());}
+    std::shared_ptr<Formula_Base_Template<Double>> Math_Environment::value_formula(std::string base)const{std::shared_ptr<Formula_Base_Template<Double>> new_object = std::make_shared<Formula_Base_Template<Double>>();string_to_algebra_element(this, new_object.get(), base, new_object.get()->operators().operators());return new_object.get()->replace_unknowns(a_unknowns.get());}
     // Returns a number value
-    double Math_Environment::value_double(std::string base)const{return value_number(base).to_double();}
-    Fraction Math_Environment::value_number(std::string base)const{return *value_formula(base).get()->replace_unknowns(a_unknowns.get()).get()->value<Fraction>();}
+    double Math_Environment::value_double(std::string base)const{return value_formula(base).get()->value_to_double();}
+    Fraction Math_Environment::value_fraction(std::string base)const{return Fraction::from_double(value_double(base));}
     // Returns a Point_2D value
-    Point_2D_Formula Math_Environment::value_point_2d(std::string base)const{
+    Point_2D Math_Environment::value_point_2d(std::string base)const{
         // Format the text
         while(base.size() > 0 && base.at(0) == '('){base = base.substr(1, base.size() - 1);}
         while(base.size() > 0 && base.at(base.size() - 1) == ')'){base = base.substr(0, base.size() - 1);}
@@ -100,21 +100,21 @@ namespace scls {
         base = replace(base, std::string(";"), std::string(","));
         std::vector<std::string> cutted = cut_string(base, std::string(","));
         if(cutted.size() != 2) {print(std::string("PLEOS Text Environment"), std::string("Can't get a point 2D from \"") + base + std::string("\"."));return Point_2D(0, 0);}
-        return Point_2D_Formula(value_number(cutted.at(0)), value_number(cutted.at(1)));
+        return Point_2D(value_double(cutted.at(0)), value_double(cutted.at(1)));
     };
 
     // Handle unknowns
     // Creates a unknown
-    Formula_Base::Formula_Unknown* Math_Environment::create_unknown(std::string name){return a_unknowns.get()->create_unknown(name);};
-    std::shared_ptr<Formula_Base::Formula_Unknown> Math_Environment::create_unknown_shared_ptr(std::string name){return a_unknowns.get()->create_unknown_shared_ptr(name);};
+    Formula_Base_Template<Double>::Formula_Unknown* Math_Environment::create_unknown(std::string name){return a_unknowns.get()->create_unknown(name);};
+    std::shared_ptr<Formula_Base_Template<Double>::Formula_Unknown> Math_Environment::create_unknown_shared_ptr(std::string name){return a_unknowns.get()->create_unknown_shared_ptr(name);};
     // Sets the value of an unknown by its name
-    void Math_Environment::set_unknown_value_by_name(std::string name, Fraction new_value){set_unknown_value_by_name(name, Formula_Base::new_formula(new_value));}
-    void Math_Environment::set_unknown_value_by_name(std::string name, std::shared_ptr<Formula_Base> new_value){reinterpret_cast<Formula_Base::Formula_Unknown*>(create_unknown(name))->value = new_value;}
+    void Math_Environment::set_unknown_value_by_name(std::string name, Fraction new_value){set_unknown_value_by_name(name, Formula_Base_Template<Double>::new_formula(new_value.value_to_double()));}
+    void Math_Environment::set_unknown_value_by_name(std::string name, std::shared_ptr<Formula_Base_Template<Double>> new_value){reinterpret_cast<Formula_Base_Template<Double>::Formula_Unknown*>(create_unknown(name))->value = new_value;}
     // Returns a value by its name
-    Fraction Math_Environment::value_by_name(std::string name)const{Formula_Base::Formula_Unknown*unknown=unknown_by_name(name);if(unknown==0||unknown->value.get()==0){return 0;}return (*unknown->value.get()->value<scls::Fraction>());};
+    Fraction Math_Environment::value_by_name(std::string name)const{Formula_Base_Template<Double>::Formula_Unknown*unknown=unknown_by_name(name);if(unknown==0||unknown->value.get()==0){return 0;}return Fraction::from_double(unknown->value.get()->value_to_double());};
     // Returns a unknown by its name
-    Formula_Base::Formula_Unknown* Math_Environment::unknown_by_name(std::string name)const{return a_unknowns.get()->unknown_by_name(name);};
-    std::shared_ptr<Formula_Base::Formula_Unknown> Math_Environment::unknown_shared_ptr_by_name(std::string name)const{return a_unknowns.get()->unknown_shared_ptr_by_name(name);};
+    Formula_Base_Template<Double>::Formula_Unknown* Math_Environment::unknown_by_name(std::string name)const{return a_unknowns.get()->unknown_by_name(name);};
+    std::shared_ptr<Formula_Base_Template<Double>::Formula_Unknown> Math_Environment::unknown_shared_ptr_by_name(std::string name)const{return a_unknowns.get()->unknown_shared_ptr_by_name(name);};
 
     // Add a namespace in the stack
     void Math_Environment::add_namespace_stack(std::shared_ptr<Namespace> needed_namespace){a_namespaces.push_back(needed_namespace);a_namespaces_size++;}
