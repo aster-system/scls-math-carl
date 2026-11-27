@@ -117,6 +117,7 @@ namespace scls {
         void add(Formula_Base_Field* formula);
         void divide(Formula_Base_Field* formula);
         void multiply(Formula_Base_Field* formula);
+        virtual void substract(Formula_Base_Field* formula) = 0;
         virtual void operate(Algebra_Element* other, std::string operation);
 
         // Simplify the element

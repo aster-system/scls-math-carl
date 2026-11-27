@@ -120,7 +120,7 @@ namespace scls {
         void add(Formula_Base* formula);
         void divide(Formula_Base* formula);
         void multiply(Formula_Base* formula);
-        void substract(Formula_Base* formula);
+        virtual void substract(Formula_Base_Field* formula);
         virtual void operate(Algebra_Element* formula, std::string operation);
         // Fraction
         void add(Fraction other);
@@ -246,7 +246,7 @@ namespace scls {
         void add(Extendable_Formula_Base* formula);
         void divide(Extendable_Formula_Base* formula);
         void multiply(Extendable_Formula_Base* formula);
-        void substract(Extendable_Formula_Base* formula);
+        virtual void substract(Formula_Base_Field* formula);
         virtual void operate(Algebra_Element* formula, std::string operation);
         // Fraction
         void add(Extendable_Fraction other);

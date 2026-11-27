@@ -55,7 +55,8 @@ namespace scls {
 
     // Divides  an element to this one
     void Formula_Base_Field::divide(Formula_Base_Field* formula) {
-    	if(is_final_element() && formula->is_final_element() && !is_unknown() && !formula->is_unknown()){a_value->operate(formula->a_value.get(), "/");}
+        if(is_final_element() && is_multiplication_absorbing()){return;}
+    	else if(is_final_element() && formula->is_final_element() && !is_unknown() && !formula->is_unknown()){a_value->operate(formula->a_value.get(), "/");}
     	else {
     		sub_place();
 			set_algebra_operator(std::string("/"));
@@ -136,6 +137,7 @@ namespace scls {
             // Normal operator
             if(!a_modified){a_modified = true;reinterpret_cast<Formula_Base_Field*>(other)->algebra_clone(this);}
             else if(operation == std::string("+")){add(reinterpret_cast<Formula_Base_Field*>(other));}
+            else if(operation == std::string("-")){substract(reinterpret_cast<Formula_Base_Field*>(other));}
             else if(operation == std::string("*")){multiply(reinterpret_cast<Formula_Base_Field*>(other));}
             else if(operation == std::string("/")){divide(reinterpret_cast<Formula_Base_Field*>(other));}
             else if(is_final_element() && other->is_final_element() && !is_unknown() && !other->is_unknown()){

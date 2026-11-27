@@ -114,8 +114,8 @@ namespace scls {
         // Algebra element
         void add(Formula_Base_Template<T>* formula){Formula_Base_Field::add(formula);};;
         void divide(Formula_Base_Template<T>* formula){Formula_Base_Field::divide(formula);};;
-        void multiply(Formula_Base_Template<T>* formula){Formula_Base_Field::multiply(formula);};;
-        void substract(Formula_Base_Template<T>* formula){std::shared_ptr<Formula_Base_Template<T>>f=formula->clone();f.get()->multiply(-1);add(f.get());};
+        void multiply(Formula_Base_Template<T>* formula){Formula_Base_Field::multiply(formula);};
+        virtual void substract(Formula_Base_Field* formula){std::shared_ptr<Formula_Base_Template<T>>f=reinterpret_cast<Formula_Base_Template<T>*>(formula)->clone();f.get()->multiply(-1);add(f.get());};
         virtual void operate(Algebra_Element* formula, std::string operation){Formula_Base_Field::operate(formula, operation);};;
         // T
         void add(T other){std::shared_ptr<Formula_Base_Template<T>>f=new_formula(other);add(f.get());};
