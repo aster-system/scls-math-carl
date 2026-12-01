@@ -189,7 +189,6 @@ namespace scls {
                 // Possible combinations
                 for(std::size_t j = 0;j<i;j++) {
                     if(algebra_elements().at(j).get()->is_equal_without_value(algebra_elements().at(i).get(), "*")) {
-                        std::cout << "R " << algebra_elements().at(i).get()->to_std_string(0) << std::endl << "PPPPPPPP" << std::endl << algebra_elements().at(j).get()->to_std_string(0) << std::endl;
                         if(algebra_elements().at(i).get()->is_known() && algebra_elements().at(j).get()->is_known()) {
                         	// Known case
                             reinterpret_cast<Formula_Base_Field*>(algebra_elements().at(j).get())->a_value.get()->operate(reinterpret_cast<Formula_Base_Field*>(algebra_elements().at(i).get())->a_value.get(), "+");

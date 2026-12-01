@@ -83,7 +83,7 @@ namespace scls {
 	Double Double::inverse() const {return Double(1.0 / a_value);};
 
 	// Returns a double from a std::string
-	Double Double::from_std_string(std::string content) {return Double(std::stod(content));};
+	Double Double::from_std_string(std::string content) {if(content.rfind("/") != std::string::npos){std::vector<std::string> c = cut_string(content, "/", false, false);return Double(std::stod(c.at(0)) / std::stod(c.at(1)));}return Double(std::stod(content));};
 
 	// Returns the double in integer
 	long long Double::to_integer() const {return a_value;};
