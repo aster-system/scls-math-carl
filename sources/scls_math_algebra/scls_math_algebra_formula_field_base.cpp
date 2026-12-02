@@ -127,10 +127,19 @@ namespace scls {
     void Formula_Base_Field::operate(Algebra_Element* other, std::string operation) {
         // Datas
         const Algebra_Element::Algebra_Operator* current_operator = function_by_name(operation);
-        if(current_operator != 0 && current_operator->arity() == 1) {
-            if(is_final_element() && !is_unknown()){
-                a_value->operate(0, operation);
-            }
+
+        // Known operators
+        if(operation == std::string_view("derivative")) {
+            std::shared_ptr<Formula_Base_Field> f = formula_clone();
+            derivate(f.get(), this, "x");
+
+            // Set the value
+            clone_content_from_formula(f);
+        }
+
+        // Current operators
+        else if(current_operator != 0 && current_operator->arity() == 1) {
+            if(is_final_element() && !is_unknown()){a_value->operate(0, operation);}
             else {sub_place();set_algebra_operator(operation, 1);}
         }
         else {
@@ -154,6 +163,7 @@ namespace scls {
     }
 
     // Set the value of the formula
+    void Formula_Base_Field::clone_content_from_formula(std::shared_ptr<Formula_Base_Field> new_value){new_value.get()->clone(this);}
     void Formula_Base_Field::set_value_as_formula(std::shared_ptr<Algebra_Element> new_value){clear();a_value = new_value;}
 
     // Simplify the expression
@@ -379,4 +389,101 @@ namespace scls {
 		}
 		return to_return;
 	};
+
+	// Derivate a formula
+    void derivate(Formula_Base_Field* formula_to_return, Formula_Base_Field* formula_to_derivate, std::string unknown) {
+        if(formula_to_derivate->is_final_element()) {
+            if(formula_to_derivate->is_known() || formula_to_derivate->algebra_unknown_name() != unknown){formula_to_return->set_value_as_formula(formula_to_return->algebra_value_for_type()->operation_neutral("+"));}
+            else {formula_to_return->set_value_as_formula(formula_to_return->algebra_value_for_type()->operation_neutral("*"));}
+        }
+        else if(formula_to_derivate->algebra_elements_const().size() == 1){
+            std::string function_name = formula_to_derivate->algebra_operator_name();
+            std::shared_ptr<Formula_Base_Field> content = reinterpret_cast<Formula_Base_Field*>(formula_to_derivate->algebra_elements_const().at(0).get())->formula_clone();
+            std::shared_ptr<Formula_Base_Field> content_derivated = content.get()->formula_clone();
+            derivate(content_derivated.get(), content.get(), unknown);
+
+            // Get the good function
+            content.get()->clone(formula_to_return);
+            std::string new_function = std::string();
+            if(function_name == std::string_view("cos")){new_function = std::string("sin");}
+            else if(function_name == std::string_view("sin")){new_function = std::string("cos");}
+            else if(function_name == std::string_view("exp")){new_function = std::string("exp");}
+            else if(function_name == std::string_view("tan")){new_function = std::string("tan");}
+            if(new_function != std::string_view()){
+                formula_to_return->sub_place();
+                formula_to_return->set_algebra_operator(new_function, 1);
+            }
+
+            // Post-function operation
+            if(function_name == std::string_view("cos")){formula_to_return->operate(formula_to_return->new_formula_field("-1").get(), "*");}
+            else if(function_name == std::string_view("ln")){std::shared_ptr<Formula_Base_Field> temp = formula_to_return->formula_clone();formula_to_return->set_value_as_formula(formula_to_return->operation_neutral("*"));formula_to_return->operate(temp.get(), std::string("/"));}
+            else if(function_name == std::string_view("tan")){formula_to_return->operate(formula_to_return, std::string("*"));formula_to_return->operate(formula_to_return->operation_neutral("*").get(), std::string("+"));}
+
+            // Post composition operation
+            formula_to_return->operate(content_derivated.get(), "*");
+        }
+        else {
+            std::string needed_operator = formula_to_derivate->algebra_operator_name();
+            if(needed_operator == std::string_view("+")) {
+                std::shared_ptr<Formula_Base_Field> content = reinterpret_cast<Formula_Base_Field*>(formula_to_derivate->algebra_elements_const().at(0).get())->formula_clone();
+                derivate(formula_to_return, content.get(), unknown);
+
+                for(std::size_t i = 1;i<formula_to_derivate->algebra_elements_const().size();i++) {
+                    std::shared_ptr<Formula_Base_Field> current = reinterpret_cast<Formula_Base_Field*>(formula_to_derivate->algebra_elements_const().at(i).get())->formula_clone();
+                    std::shared_ptr<Formula_Base_Field> current_derivate = content.get()->formula_clone();
+                    derivate(current_derivate.get(), current.get(), unknown);
+
+                    // Chain rule
+                    formula_to_return->operate(current_derivate.get(), "+");
+                }
+            }
+            else if(needed_operator == std::string_view("*")) {
+                std::shared_ptr<Formula_Base_Field> content = reinterpret_cast<Formula_Base_Field*>(formula_to_derivate->algebra_elements_const().at(0).get())->formula_clone();
+                std::shared_ptr<Formula_Base_Field> content_derivated = content.get()->formula_clone();
+                derivate(content_derivated.get(), content.get(), unknown);
+
+                for(std::size_t i = 1;i<formula_to_derivate->algebra_elements_const().size();i++) {
+                    std::shared_ptr<Formula_Base_Field> current = reinterpret_cast<Formula_Base_Field*>(formula_to_derivate->algebra_elements_const().at(i).get())->formula_clone();
+                    std::shared_ptr<Formula_Base_Field> current_derivate = content.get()->formula_clone();
+                    derivate(current_derivate.get(), current.get(), unknown);
+
+                    // Chain rule
+                    current_derivate.get()->operate(content.get(), "*");
+                    content_derivated.get()->operate(current.get(), "*");
+                    content_derivated.get()->operate(current_derivate.get(), "+");
+
+                    // Content
+                    content.get()->operate(current.get(), "*");
+                }
+
+                formula_to_return->clone_content_from_formula(content_derivated);
+            }
+            else if(needed_operator == std::string_view("/")) {
+                std::shared_ptr<Formula_Base_Field> content = reinterpret_cast<Formula_Base_Field*>(formula_to_derivate->algebra_elements_const().at(0).get())->formula_clone();
+                std::shared_ptr<Formula_Base_Field> content_derivated = content.get()->formula_clone();
+                derivate(content_derivated.get(), content.get(), unknown);
+
+                for(std::size_t i = 1;i<formula_to_derivate->algebra_elements_const().size();i++) {
+                    std::shared_ptr<Formula_Base_Field> current = reinterpret_cast<Formula_Base_Field*>(formula_to_derivate->algebra_elements_const().at(i).get())->formula_clone();
+                    std::shared_ptr<Formula_Base_Field> current_derivate = current.get()->formula_clone();
+                    derivate(current_derivate.get(), current.get(), unknown);
+
+                    // Chain rule (the good result will be in content_derivated)
+                    content_derivated.get()->operate(current.get(), "*");
+                    content.get()->operate(current_derivate.get(), "*");
+                    content_derivated.get()->operate(content.get(), "-");
+                    current.get()->operate(current.get(), "*");
+                    content_derivated.get()->operate(current.get(), "/");
+
+                    // Derivate (and switch content and content_derivated)
+                    derivate(current_derivate.get(), content_derivated.get(), unknown);
+                    content = content_derivated;content_derivated = current_derivate;
+                }
+
+                formula_to_return->clone_content_from_formula(content);
+            }
+        }
+
+        formula_to_return->simplify();
+    }
 }

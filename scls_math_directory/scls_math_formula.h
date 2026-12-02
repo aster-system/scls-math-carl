@@ -392,7 +392,6 @@ namespace scls {
 	Set_Number deravibility_domain();
 
     // Derivate a formula
-    void derivate(Formula_Base_Field* formula_to_return, Formula_Base_Field* formula_to_derivate, std::string unknown);
     std::shared_ptr<scls::Extendable_Formula_Base> derivate(scls::Extendable_Formula_Base* f, std::string unknown);
     std::shared_ptr<scls::Formula_Base> derivate(scls::Formula_Base* f, std::string unknown);
 

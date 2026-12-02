@@ -97,6 +97,7 @@ namespace scls {
         virtual std::shared_ptr<Formula_Base_Field> new_formula_field(std::string content) const  = 0;
 
         // Set the value of the formula
+        virtual void clone_content_from_formula(std::shared_ptr<Formula_Base_Field> new_value);
         virtual void set_value_as_formula(std::shared_ptr<Algebra_Element> new_value);
 
         // Returns if the formula is empty
@@ -163,6 +164,8 @@ namespace scls {
 
     };
 
+    // Derivate a formula
+    void derivate(Formula_Base_Field* formula_to_return, Formula_Base_Field* formula_to_derivate, std::string unknown);
 }
 
 #endif // SCLS_MATH_ALGEBRA_FORMULA_FIELD_BASE

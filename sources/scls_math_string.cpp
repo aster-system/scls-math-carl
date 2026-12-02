@@ -142,7 +142,7 @@ namespace scls {
     bool string_is_special(const std::vector<Algebra_Element::Algebra_Operator>& operator_order, char to_test){std::string t = std::string();t += to_test;return string_is_special(operator_order, t);}
 
     // Parse the element
-    std::vector<std::string> algebra_functions = {"ln", "exp", "sqrt", "cos", "sin", "tan", "arcsin", "arccos", "arctan", "abs", "factorial", "random", "random_int_between_included", "repetition", "sum"};
+    std::vector<std::string> algebra_functions = {"ln", "exp", "sqrt", "cos", "sin", "tan", "arcsin", "arccos", "arctan", "abs", "factorial", "derivative", "random", "random_int_between_included", "repetition", "sum"};
     void __string_to_algebra_element_operator(Algebra_Element* element, const Math_Environment* env, std::string source, const std::vector<Algebra_Element::Algebra_Operator>& operator_order, int position, int calculation_position) {
         // Cut the text operator by * operator
     	std::vector<std::string> cutted = cut_string_out_of_2(source, operator_order.at(position).name(), "(", ")");
