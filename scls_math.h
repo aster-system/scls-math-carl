@@ -41,6 +41,7 @@
 #include "scls_math_directory/scls_math_string.h"
 // Algebra in SCLS Math
 #include "scls_math_directory/scls_math_boolean.h"
+#include "scls_math_directory/scls_math_complex.h"
 #include "scls_math_directory/scls_math_graph.h"
 #include "scls_math_directory/scls_math_matrix.h"
 #include "scls_math_directory/scls_math_algebra/scls_math_algebra_double.h"

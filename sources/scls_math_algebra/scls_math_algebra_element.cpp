@@ -264,4 +264,12 @@ namespace scls {
 	// Simplify the element
     void Algebra_Element::simplify(){};
 
+	void Algebra_Element::to_glsl_operator(std::string& to_return, std::string operator_name, const std::vector<std::shared_ptr<Algebra_Element>>& elements) const {
+		for(int i = 0;i<static_cast<int>(algebra_elements_const().size());i++) {
+			to_return += std::string("(");
+			to_return += algebra_elements_const().at(i).get()->to_glsl();
+			to_return += std::string(")");
+			if(i < static_cast<int>(algebra_elements_const().size()) - 1){to_return += std::string(" ") + algebra_operator_name() + std::string(" ");}
+		}
+	}
 }

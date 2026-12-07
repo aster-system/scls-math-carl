@@ -240,6 +240,7 @@ namespace scls {
         virtual std::string to_cpp() const = 0;
 
         // Returns the formula as a GLSL function
+    	virtual void to_glsl_operator(std::string& to_return, std::string operator_name, const std::vector<std::shared_ptr<Algebra_Element>>& elements) const;
         virtual std::string to_glsl() const = 0;
 
         // Returns the element to a simple std::string

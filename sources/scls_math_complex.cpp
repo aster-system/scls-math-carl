@@ -58,7 +58,18 @@ namespace scls {
 	std::string Complex::to_cpp() const {return std::string("scls::Complex(") + std::to_string(a_real.to_double()) + std::string(" ,") + std::to_string(a_imaginary.to_double()) + std::string(")");}
 
 	// Return the value of the object in GLSL
-	std::string Complex::to_glsl() const {print("Warning", "SCLS Math Carl", "No available conversion in GLSL for a complex number.");return std::string(")");}
+    void Complex::to_glsl_operator(std::string& to_return, std::string operator_name, const std::vector<std::shared_ptr<Algebra_Element>>& elements) const {
+        if (operator_name == std::string_view("*")) {
+            to_return = algebra_elements_const().at(0).get()->to_glsl();
+            for(int i = 1;i<static_cast<int>(algebra_elements_const().size());i++) {
+                to_return = std::string("multiply_complex(") + to_return + std::string(", ");
+                to_return += algebra_elements_const().at(i).get()->to_glsl();
+                to_return += std::string(")");
+            }
+        }
+        else {Algebra_Element::to_glsl_operator(to_return, operator_name, elements);}
+    }
+    std::string Complex::to_glsl() const {return std::string("vec2(") + a_real.to_glsl() + ", " + a_imaginary.to_glsl() + std::string(")");}
 
     // Returns the Complex to a simple std::string
     std::string Complex::to_mathml(Textual_Math_Settings* settings) const {

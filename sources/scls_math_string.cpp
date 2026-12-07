@@ -162,8 +162,8 @@ namespace scls {
 
                     // Create the element
                     current_element = element->new_algebra_element();
-                    std::string current_element_string = parts.at(parts.size() - 1)
-                    ;if(current_element_string.size() > 2){current_element_string = current_element_string.substr(1, parts.at(parts.size() - 1).size() - 2);}
+                    std::string current_element_string = parts.at(parts.size() - 1);
+                    if(current_element_string.size() > 2){current_element_string = current_element_string.substr(1, parts.at(parts.size() - 1).size() - 2);}
                     __string_to_algebra_element_operator(current_element.get(), env, current_element_string, operator_order, operator_order.size() - 1, i);
                 }
 
@@ -172,7 +172,17 @@ namespace scls {
                     std::string needed_function = parts.at(0);
                     if(needed_function == std::string_view("random")) {current_element = element->new_algebra_element(random_fraction(0, 1).to_std_string(0));}
                     else if(needed_function == std::string_view("random_int_between_included")) {
-                        current_element = element->new_algebra_element(std::to_string(scls::random_int_between_included(0, 15)));
+                        // Create the element
+                    	int max_value = 9;
+                    	if(in_function_parts.size() == 1) {
+                            std::shared_ptr<Algebra_Element> current_element_max_value = element->new_algebra_element();
+                            __string_to_algebra_element_operator(current_element_max_value.get(), env, in_function_parts.at(0), operator_order, operator_order.size() - 1, i);
+                            max_value = current_element_max_value.get()->value_to_double();
+                    	}
+
+                        // Random value
+                        std::cout << "E " << max_value << std::endl;
+                        current_element = element->new_algebra_element(std::to_string(scls::random_int_between_included(0, max_value)));
                     }
                     else if(needed_function == std::string_view("repetition")) {
                         if(env != 0) {

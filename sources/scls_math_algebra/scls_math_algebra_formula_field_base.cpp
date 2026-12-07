@@ -379,12 +379,7 @@ namespace scls {
 				to_return += algebra_operator_name() + std::string("(") + algebra_elements_const().at(0).get()->to_std_string(settings) + std::string(")");
 			}
 			else {
-				for(int i = 0;i<static_cast<int>(algebra_elements_const().size());i++) {
-					to_return += std::string("(");
-					to_return += algebra_elements_const().at(i).get()->to_std_string(settings);
-					to_return += std::string(")");
-					if(i < static_cast<int>(algebra_elements_const().size()) - 1){to_return += std::string(" ") + algebra_operator_name() + std::string(" ");}
-				}
+				 algebra_value_for_type()->to_glsl_operator(to_return, algebra_operator_name(), algebra_elements_const());
 			}
 		}
 		return to_return;

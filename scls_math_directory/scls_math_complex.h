@@ -24,7 +24,7 @@
 namespace scls {
 
     class Complex : public __Field_Element {
-	    // Class representating a complex number
+	    // Class representing a complex number
     public:
         //*********
         //
@@ -45,6 +45,7 @@ namespace scls {
         Complex(Double real_part) : Complex(real_part, Double(0)) {};
         Complex(int real_part) : Complex(Double(real_part), Double(0)) {};
         Complex(const Complex& to_copy) : Complex(to_copy.real(), to_copy.imaginary()) {};
+		Complex():Complex(0){}
 
         // Clone
         virtual void algebra_clone(Algebra_Element* e) const;
@@ -94,7 +95,8 @@ namespace scls {
         virtual std::string to_cpp() const;
 
         // Return the value of the object in GLSL
-        virtual std::string to_glsl() const;
+    	virtual void to_glsl_operator(std::string& to_return, std::string operator_name, const std::vector<std::shared_ptr<Algebra_Element>>& elements) const;
+    	virtual std::string to_glsl() const;
 
         // Returns the Complex to a simple std::string
         virtual std::string to_mathml(Textual_Math_Settings* settings) const;
