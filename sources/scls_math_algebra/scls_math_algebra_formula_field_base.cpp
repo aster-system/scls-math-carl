@@ -349,19 +349,7 @@ namespace scls {
 			if(is_unknown()){to_return = algebra_unknown()->name;}
 			else{to_return = algebra_value()->to_glsl();}
 		}
-		else {
-			if(algebra_operator_arity() == 1) {
-				to_return = algebra_operator_name() + std::string("(") + algebra_elements_const().at(0).get()->to_glsl() + std::string(")");
-			}
-			else {
-				to_return += std::string("(");
-				for(std::size_t i = 0;i<algebra_elements_const().size() - 1;i++) {
-					to_return += algebra_elements_const().at(i).get()->to_glsl();
-					to_return += std::string(" ") + algebra_operator_name() + std::string(" ");
-				}
-				to_return += algebra_elements_const().at(algebra_elements_const().size() - 1).get()->to_glsl() + std::string(")");
-			}
-		}
+		else {algebra_value_for_type()->to_glsl_operator(to_return, algebra_operator_const(), algebra_elements_const());}
 
 		return to_return;
     }
@@ -379,7 +367,12 @@ namespace scls {
 				to_return += algebra_operator_name() + std::string("(") + algebra_elements_const().at(0).get()->to_std_string(settings) + std::string(")");
 			}
 			else {
-				 algebra_value_for_type()->to_glsl_operator(to_return, algebra_operator_name(), algebra_elements_const());
+				for(int i = 0;i<static_cast<int>(algebra_elements_const().size());i++) {
+					to_return += std::string("(");
+					to_return += algebra_elements_const().at(i).get()->to_std_string(settings);
+					to_return += std::string(")");
+					if(i < static_cast<int>(algebra_elements_const().size()) - 1){to_return += std::string(" ") + algebra_operator_name() + std::string(" ");}
+				}
 			}
 		}
 		return to_return;

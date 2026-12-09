@@ -225,6 +225,7 @@ namespace scls {
         inline __Algebra_Unknown* algebra_unknown() const {return a_unknown.get();};
         inline std::string algebra_unknown_name() const {return a_unknown.get()->name;};
         inline Algebra_Operator* algebra_operator() {return &a_operator;};
+        inline const Algebra_Operator* algebra_operator_const() const {return &a_operator;};
         inline int algebra_operator_arity() const {return a_operator.arity();};
         inline std::string algebra_operator_name() const {return a_operator.name();};
         inline void set_algebra_operator(std::string new_algebra_operator){a_operator = Algebra_Operator(new_algebra_operator);};
@@ -240,7 +241,7 @@ namespace scls {
         virtual std::string to_cpp() const = 0;
 
         // Returns the formula as a GLSL function
-    	virtual void to_glsl_operator(std::string& to_return, std::string operator_name, const std::vector<std::shared_ptr<Algebra_Element>>& elements) const;
+    	virtual void to_glsl_operator(std::string& to_return, const Algebra_Operator* used_operator, const std::vector<std::shared_ptr<Algebra_Element>>& elements) const;
         virtual std::string to_glsl() const = 0;
 
         // Returns the element to a simple std::string

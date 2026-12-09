@@ -95,7 +95,7 @@ namespace scls {
         virtual std::string to_cpp() const;
 
         // Return the value of the object in GLSL
-    	virtual void to_glsl_operator(std::string& to_return, std::string operator_name, const std::vector<std::shared_ptr<Algebra_Element>>& elements) const;
+    	virtual void to_glsl_operator(std::string& to_return, const Algebra_Operator* used_operator, const std::vector<std::shared_ptr<Algebra_Element>>& elements) const;
     	virtual std::string to_glsl() const;
 
         // Returns the Complex to a simple std::string
