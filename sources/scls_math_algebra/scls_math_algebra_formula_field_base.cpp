@@ -351,6 +351,8 @@ namespace scls {
 		}
 		else {algebra_value_for_type()->to_glsl_operator(to_return, algebra_operator_const(), algebra_elements_const());}
 
+		std::cout << "H " << to_std_string(0) << " | " << to_return << std::endl;
+
 		return to_return;
     }
 
