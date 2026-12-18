@@ -46,7 +46,10 @@ namespace scls {
     __Fraction_Base::__Fraction_Base(const __Fraction_Base& to_copy) : a_denominator(to_copy.a_denominator), a_normalized(to_copy.a_normalized), a_numerator(to_copy.a_numerator) {normalize();};
     __Fraction_Base::__Fraction_Base(double real):__Fraction_Base(from_double(real)){};
     __Fraction_Base::__Fraction_Base():__Fraction_Base(0){};
-    __Fraction_Base::__Fraction_Base(long long numerator, long long denominator) : a_denominator(denominator), a_numerator(numerator) {if(a_denominator!=1&&a_numerator!=1){normalize();}}
+    __Fraction_Base::__Fraction_Base(long long numerator, long long denominator) : a_denominator(denominator), a_numerator(numerator) {
+        SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR
+        if(a_denominator!=1&&a_numerator!=1){normalize();}
+    }
 
     // Clone
     void __Fraction_Base::algebra_clone(Algebra_Element* e) const{reinterpret_cast<__Fraction_Base*>(e)->a_denominator = a_denominator;reinterpret_cast<__Fraction_Base*>(e)->a_numerator = a_numerator;};
@@ -55,7 +58,7 @@ namespace scls {
     std::shared_ptr<Algebra_Element> __Fraction_Base::new_algebra_element(std::string content) const{return std::make_shared<__Fraction_Base>(__Fraction_Base::from_std_string(content));};
 
     // Type of the object
-    std::string __Fraction_Base::algebra_type() const{return std::string("fraction_base");};
+    std::string __Fraction_Base::algebra_type_name() const{return std::string("fraction_base");};
 
     // Evaluate a relation of this element with another one
     Algebra_Element::Relation_State __Fraction_Base::evaluate_relation(Algebra_Element* other, std::string relation) {

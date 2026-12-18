@@ -74,7 +74,7 @@ namespace scls {
         Point_2D position_1 = position_next_circle;
 
         // Get the contact point
-        Point_2D contact_point = orthogonal_projection(line_start, line_end, position_1);
+        Point_2D contact_point = orthogonal_projection_2d(line_start, line_end, position_1);
         // Get the distance
         double distance = contact_point.distance(position_1);
         double min_distance = std::abs(width_circle / 2.0);
@@ -260,7 +260,7 @@ namespace scls {
         scls::Point_2D position_1 = position_next_circle;
 
         // Get the contact point
-        scls::Point_2D contact_point = scls::orthogonal_projection(line_start, line_end, position_1);
+        scls::Point_2D contact_point = scls::orthogonal_projection_2d(line_start, line_end, position_1);
         // Get the distance
         double distance = contact_point.distance(position_1);
         double min_distance = std::abs(width_circle / 2.0);
@@ -357,8 +357,8 @@ namespace scls {
     }
     Collision_Result __check_collision_rect_line(std::shared_ptr<Collision> collision_rect, std::shared_ptr<Collision> collision_line, Physic_Object* dynamic_object_1){
         // Check bottom collision
-        scls::Crossing_Datas_Segment datas_bottom_current = scls::check_crossing_segment(collision_rect.get()->min_absolute_x(), collision_rect.get()->min_absolute_y(), collision_rect.get()->max_absolute_x(), collision_rect.get()->min_absolute_y(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
-        scls::Crossing_Datas_Segment datas_bottom_next = scls::check_crossing_segment(collision_rect.get()->min_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_rect.get()->max_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
+        scls::Crossing_Datas_Segment datas_bottom_current = scls::check_crossing_segment_2d(collision_rect.get()->min_absolute_x(), collision_rect.get()->min_absolute_y(), collision_rect.get()->max_absolute_x(), collision_rect.get()->min_absolute_y(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
+        scls::Crossing_Datas_Segment datas_bottom_next = scls::check_crossing_segment_2d(collision_rect.get()->min_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_rect.get()->max_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
         bool collision_bottom = (!datas_bottom_current.crossed_in_segment && datas_bottom_next.crossed_in_segment);
         if(!collision_bottom){
             scls::Point_2D base = scls::Point_2D(collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1());
@@ -372,10 +372,10 @@ namespace scls {
 
         // Check left / right collision
         scls::Point_2D start = Point_2D(collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1());
-        scls::Crossing_Datas_Segment datas_bottom = scls::check_crossing_segment(collision_rect.get()->min_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_rect.get()->max_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
-        scls::Crossing_Datas_Segment datas_left = scls::check_crossing_segment(collision_rect.get()->min_absolute_x_next(), collision_rect.get()->max_absolute_y_next(), collision_rect.get()->min_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
-        scls::Crossing_Datas_Segment datas_right = scls::check_crossing_segment(collision_rect.get()->max_absolute_x_next(), collision_rect.get()->max_absolute_y_next(), collision_rect.get()->max_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
-        scls::Crossing_Datas_Segment datas_top = scls::check_crossing_segment(collision_rect.get()->min_absolute_x_next(), collision_rect.get()->max_absolute_y_next(), collision_rect.get()->max_absolute_x_next(), collision_rect.get()->max_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
+        scls::Crossing_Datas_Segment datas_bottom = scls::check_crossing_segment_2d(collision_rect.get()->min_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_rect.get()->max_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
+        scls::Crossing_Datas_Segment datas_left = scls::check_crossing_segment_2d(collision_rect.get()->min_absolute_x_next(), collision_rect.get()->max_absolute_y_next(), collision_rect.get()->min_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
+        scls::Crossing_Datas_Segment datas_right = scls::check_crossing_segment_2d(collision_rect.get()->max_absolute_x_next(), collision_rect.get()->max_absolute_y_next(), collision_rect.get()->max_absolute_x_next(), collision_rect.get()->min_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
+        scls::Crossing_Datas_Segment datas_top = scls::check_crossing_segment_2d(collision_rect.get()->min_absolute_x_next(), collision_rect.get()->max_absolute_y_next(), collision_rect.get()->max_absolute_x_next(), collision_rect.get()->max_absolute_y_next(), collision_line.get()->absolute_x_1(), collision_line.get()->absolute_y_1(), collision_line.get()->absolute_x_2(), collision_line.get()->absolute_y_2());
         scls::Crossing_Datas_Segment* datas_final = &datas_bottom;
         if(!datas_final->crossed_in_segment || (datas_left.crossed_in_segment && start.distance(Point_2D(datas_left.crossing_datas.crossing_x, datas_left.crossing_datas.crossing_y)) < start.distance(Point_2D(datas_final->crossing_datas.crossing_x, datas_final->crossing_datas.crossing_y)))){datas_final = &datas_left;}
         if(!datas_final->crossed_in_segment || (datas_right.crossed_in_segment && start.distance(Point_2D(datas_right.crossing_datas.crossing_x, datas_right.crossing_datas.crossing_y)) < start.distance(Point_2D(datas_final->crossing_datas.crossing_x, datas_final->crossing_datas.crossing_y)))){datas_final = &datas_right;}

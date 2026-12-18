@@ -24,7 +24,7 @@ namespace scls {
     std::shared_ptr<Algebra_Element> Complex::new_algebra_element(std::string content) const{std::cout << "M" << std::endl;return std::make_shared<Complex>(string_to_complex(content));};
 
     // Type of the object
-    std::string Complex::algebra_type() const{return std::string("complex");};
+    std::string Complex::algebra_type_name() const{return std::string("complex");};
 
     // Returns a fraction from a std::string
     Complex Complex::from_std_string(std::string content){return string_to_complex(content);}

@@ -328,14 +328,17 @@ namespace scls {
 
     // Returns the datas point of two crossing lines
     struct Crossing_Datas {bool crossed = false;double crossing_x = 0;double crossing_y = 0;bool same_lines = false;};
-    Crossing_Datas check_crossing(double first_point_x, double first_point_y, double second_point_x, double second_point_y, double third_point_x, double third_point_y, double fourth_point_x, double fourth_point_y);
+    Crossing_Datas check_crossing_2d(double first_point_x, double first_point_y, double second_point_x, double second_point_y, double third_point_x, double third_point_y, double fourth_point_x, double fourth_point_y);
 
     // Returns the datas point of two crossing segments
     struct Crossing_Datas_Segment {bool crossed_in_segment = false;Crossing_Datas crossing_datas;};
-    Crossing_Datas_Segment check_crossing_segment(double first_point_x, double first_point_y, double second_point_x, double second_point_y, double third_point_x, double third_point_y, double fourth_point_x, double fourth_point_y, bool check_first_and_second_point = true, bool check_third_and_fourth_point = true);
+    Crossing_Datas_Segment check_crossing_segment_2d(double first_point_x, double first_point_y, double second_point_x, double second_point_y, double third_point_x, double third_point_y, double fourth_point_x, double fourth_point_y, bool check_first_and_second_point = true, bool check_third_and_fourth_point = true);
 
     // Returns the point of an orthogonal projection of a point on a line
-    Point_2D orthogonal_projection(Point_2D point_line_1, Point_2D point_line_2, Point_2D point_to_project);
+    Point_2D orthogonal_projection_2d(Point_2D point_line_1, Point_2D point_line_2, Point_2D point_to_project);
+
+    // Returns if a point is in a shape or not
+    bool check_point_in_shape_2d(const std::vector<Point_2D>& points, const Point_2D& point_to_test);
 
     //*********
     //

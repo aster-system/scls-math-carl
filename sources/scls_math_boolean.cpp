@@ -41,7 +41,7 @@ namespace scls {
 	const Algebra_Element::Algebra_Operators& Boolean::operators() const {return boolean_operators;}
 
 	// Type of the object
-	std::string Boolean::algebra_type() const{return std::string("boolean");};
+	std::string Boolean::algebra_type_name() const{return std::string("boolean");};
 
 	// Returns if two elements are equal or not
 	bool Boolean::is_equal(Algebra_Element* other) const {

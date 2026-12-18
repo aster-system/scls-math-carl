@@ -76,9 +76,9 @@ namespace scls {
 		};
 
         // Formula_Base_Template constructor
-        Formula_Base_Template():Formula_Base_Field(){};
-        Formula_Base_Template(std::shared_ptr<Algebra_Element> e):Formula_Base_Field(e){};
-        Formula_Base_Template(T e):Formula_Base_Field(std::make_shared<T>(e)){};
+        Formula_Base_Template():Formula_Base_Field(){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
+        Formula_Base_Template(std::shared_ptr<Algebra_Element> e):Formula_Base_Field(e){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
+        Formula_Base_Template(T e):Formula_Base_Field(std::make_shared<T>(e)){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
         Formula_Base_Template(std::string unknown_name):Formula_Base_Template(){if(string_is_number(unknown_name, {'i'})){a_value = std::make_shared<T>(T::from_std_string(unknown_name));}else{new_unknown(unknown_name);}};
 
         // Clone this algebra element
@@ -99,7 +99,7 @@ namespace scls {
         virtual std::shared_ptr<Formula_Base_Field> new_formula_field(std::string content) const {return new_formula(content);};
 
         // Type of the object
-        virtual std::string algebra_type() const{return std::string("formula_base_template");};
+        virtual std::string algebra_type_name() const{return std::string("formula_base_template<") + algebra_value_for_type()->algebra_type_name() + std::string(">");};
 
         // Returns the formula as a C++ function
         virtual std::string cpp_type_with_library() const {return "scls::Double";};
@@ -179,6 +179,9 @@ namespace scls {
         T* value() const {return reinterpret_cast<T*>(algebra_value());};
 
     private:
+
+        // Needed macro
+        SCLS_MATH_ALGEBRA_ELEMENT_CHILD_PRIVATE
 
         // Object containing the data for the type of the formula
         std::shared_ptr<T> a_value_for_type = std::make_shared<T>();

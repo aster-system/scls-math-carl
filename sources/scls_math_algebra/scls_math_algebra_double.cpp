@@ -31,8 +31,8 @@
 namespace scls {
 
 	// Most simple double constructor
-	Double::Double(const Double& to_copy) : a_value(to_copy.a_value) {};
-	Double::Double(double real):a_value(real){};
+	Double::Double(const Double& to_copy) : Double(to_copy.a_value) {};
+	Double::Double(double real):a_value(real){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
 	Double::Double():Double(0){};
 
 	// Clone
@@ -42,7 +42,7 @@ namespace scls {
 	std::shared_ptr<Algebra_Element> Double::new_algebra_element(std::string content) const{return std::make_shared<Double>(Double::from_std_string(content));};
 
 	// Type of the object
-	std::string Double::algebra_type() const{return std::string("double");};
+	std::string Double::algebra_type_name() const{return std::string("double");};
 
 	// Evaluate a relation of this element with another one
     Algebra_Element::Relation_State Double::evaluate_relation(Algebra_Element* other, std::string relation) {
@@ -60,8 +60,9 @@ namespace scls {
 		else if(operation == "/"){divide(*reinterpret_cast<Double*>(other));}
 		else if(operation == "^"){power(*reinterpret_cast<Double*>(other));}
 		else if(operation == "abs"){if(a_value < 0){a_value = -a_value;}}
-		else if(operation == "cos"){a_value = std::cos(a_value);;}
-		else if(operation == "exp"){a_value = std::exp(a_value);;}
+		else if(operation == "arctan"){a_value = std::atan(a_value);}
+		else if(operation == "cos"){a_value = std::cos(a_value);}
+		else if(operation == "exp"){a_value = std::exp(a_value);}
 		else if(operation == "ln"){a_value = std::log(a_value);}
 		else if(operation == std::string_view("factorial")){a_value = d_factorial(round(a_value));}
 		else if(operation == "sin"){a_value = std::sin(a_value);}

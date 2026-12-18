@@ -118,7 +118,7 @@ namespace scls {
         virtual std::shared_ptr<Algebra_Element> new_algebra_element(std::string content) const;
 
         // Type of the object
-        virtual std::string algebra_type() const;
+        virtual std::string algebra_type_name() const;
 
         // Return if the element is a precise algebric element
         virtual bool is_addition_neutral() const {return a_numerator == 0;};
@@ -253,6 +253,9 @@ namespace scls {
         // Fraction simple attributes
         //
         //*********
+
+        // Needed macro
+        SCLS_MATH_ALGEBRA_ELEMENT_CHILD_PRIVATE
 
         // Denominator of the fraction
         long long a_denominator = 1;

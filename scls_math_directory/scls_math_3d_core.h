@@ -179,18 +179,18 @@ namespace scls {
         //*********
 
         // Transform_Object_3D constructor
-        Transform_Object_3D(){};
-        Transform_Object_3D(Point_3D point_3d):a_position(point_3d){};
-        virtual ~Transform_Object_3D(){if(a_parent.get() != 0) a_parent.get()->remove_child(this);};
+        Transform_Object_3D();
+        Transform_Object_3D(Point_3D point_3d);
+        virtual ~Transform_Object_3D();
 
         // Soft-resets the transform
-        inline void soft_reset(){a_moved_during_this_frame = false;};
+        void soft_reset();
 
         // Adds a children
-        void add_child(std::shared_ptr<Transform_Object_3D> children_to_add) {a_children.push_back(children_to_add);};
+        void add_child(std::shared_ptr<Transform_Object_3D> children_to_add);
         // Removes a children
-        void remove_child(Transform_Object_3D* children_to_remove){for(int i = 0;i<static_cast<int>(a_children.size());i++){if(a_children[i].lock().get() ==children_to_remove)a_children.erase(a_children.begin()+i,a_children.begin()+i+1);}};
-        void remove_child(std::shared_ptr<Transform_Object_3D> children_to_remove){for(int i = 0;i<static_cast<int>(a_children.size());i++){if(a_children[i].lock().get()==children_to_remove.get())a_children.erase(a_children.begin()+i,a_children.begin()+i+1);}};
+        void remove_child(Transform_Object_3D* children_to_remove);
+        void remove_child(std::shared_ptr<Transform_Object_3D> children_to_remove);
 
         // Set a new parent
         void set_parent(std::shared_ptr<Transform_Object_3D> new_parent);
@@ -233,6 +233,10 @@ namespace scls {
         inline double __real_local_parent_x() const {return a_real_local_parent_x;};
         inline double __real_local_parent_y() const {return a_real_local_parent_y;};
         inline double __real_local_parent_z() const {return a_real_local_parent_z;};
+
+        // Convert a local / absolute position to a absolute / local position
+        Point_3D absolute_position_to_local_position(Point_3D global);
+        Point_3D local_position_to_absolute_position(Point_3D local);
 
         // Absolute inner position handling
         // Returns the absolute inner X position
@@ -341,6 +345,7 @@ namespace scls {
         double min_absolute_z() const;
 
         // Precise next movement
+        Point_3D absolute_position_next() const;
         double max_absolute_x_next() const;
         double max_absolute_y_next() const;
         double max_absolute_z_next() const;

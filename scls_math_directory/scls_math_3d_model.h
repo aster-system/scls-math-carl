@@ -1049,6 +1049,8 @@ namespace scls {
         std::shared_ptr<Face> regular_polygon(unsigned short side_number);
 
         // Returns a face which make a simple regular polygon in 3D
+        std::shared_ptr<Solid> regular_polygon_3d_full_texture_by_face(unsigned short side_number, unsigned short needed_side_number, int side_start);
+        std::shared_ptr<Solid> regular_polygon_3d_full_texture_by_face(unsigned short side_number);
         std::shared_ptr<Solid> regular_polygon_3d(unsigned short side_number, unsigned short needed_side_number, int side_start);
         std::shared_ptr<Solid> regular_polygon_3d(unsigned short side_number);
 
@@ -1058,6 +1060,9 @@ namespace scls {
 
         // Returns a squared-solid with a frame of faces in its top
         std::shared_ptr<Solid> frame_polyhedron_in_top(unsigned int frame_width, unsigned int frame_height);
+
+        // Returns a sphere with a cylindrical projection
+        std::shared_ptr<Solid> sphere_cylindrical();
     }
 }
 

@@ -27,6 +27,9 @@
 #ifndef SCLS_MATH_ALGEBRA_ELEMENT
 #define SCLS_MATH_ALGEBRA_ELEMENT
 
+#define SCLS_MATH_ALGEBRA_ELEMENT_CHILD_PRIVATE inline static unsigned int a_algebra_element_type_child = 0;
+#define SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR if(a_algebra_element_type_child == 0){a_algebra_element_type_child = algebra_type_number();add_algebra_type();}
+
 // Include SCLS Math bigger header
 #include "../../scls_math_root.h"
 
@@ -184,7 +187,7 @@ namespace scls {
         virtual std::shared_ptr<Algebra_Element> new_algebra_element(std::string content) const = 0;
 
         // Type of the object
-        virtual std::string algebra_type() const = 0;
+        virtual std::string algebra_type_name() const = 0;
 
         // Returns if two elements are equal or not
         virtual bool is_equal(Algebra_Element* other) const = 0;
@@ -252,6 +255,10 @@ namespace scls {
         virtual double value_to_double() const {return 0;};
 
     protected:
+        // Algebra type handle
+        static void add_algebra_type();
+        static int algebra_type_number();
+
         // Parent object
         std::weak_ptr<Algebra_Element> a_parent;
         // This object

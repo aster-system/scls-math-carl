@@ -389,7 +389,7 @@ namespace scls {
     }
 
     // Returns the datas point of two crossing lines
-    Crossing_Datas check_crossing(double first_point_x, double first_point_y, double second_point_x, double second_point_y, double third_point_x, double third_point_y, double fourth_point_x, double fourth_point_y) {
+    Crossing_Datas check_crossing_2d(double first_point_x, double first_point_y, double second_point_x, double second_point_y, double third_point_x, double third_point_y, double fourth_point_x, double fourth_point_y) {
         Crossing_Datas to_return;
 
         // Get the carthesian coordonates of the given points
@@ -471,7 +471,7 @@ namespace scls {
     };
 
     // Returns the datas point of two crossing segments
-    Crossing_Datas_Segment check_crossing_segment(double first_point_x, double first_point_y, double second_point_x, double second_point_y, double third_point_x, double third_point_y, double fourth_point_x, double fourth_point_y, bool check_first_and_second_point, bool check_third_and_fourth_point) {
+    Crossing_Datas_Segment check_crossing_segment_2d(double first_point_x, double first_point_y, double second_point_x, double second_point_y, double third_point_x, double third_point_y, double fourth_point_x, double fourth_point_y, bool check_first_and_second_point, bool check_third_and_fourth_point) {
         // Get Y about the first segment
         double min_y = second_point_y; double max_y = first_point_y;
         if(min_y > max_y) {min_y = first_point_y; max_y = second_point_y;}
@@ -488,7 +488,7 @@ namespace scls {
 
         // Get the crossing datas
         Crossing_Datas_Segment datas;
-        datas.crossing_datas = check_crossing(first_point_x, first_point_y, second_point_x, second_point_y, third_point_x, third_point_y, fourth_point_x, fourth_point_y);
+        datas.crossing_datas = check_crossing_2d(first_point_x, first_point_y, second_point_x, second_point_y, third_point_x, third_point_y, fourth_point_x, fourth_point_y);
         bool on_first_segment = false;
         bool on_second_segment = false;
         // Check the segments
@@ -520,7 +520,7 @@ namespace scls {
     };
 
     // Returns the point of an orthogonal projection of a point on a line
-    Point_2D orthogonal_projection(Point_2D point_line_1, Point_2D point_line_2, Point_2D point_to_project) {
+    Point_2D orthogonal_projection_2d(Point_2D point_line_1, Point_2D point_line_2, Point_2D point_to_project) {
         // Fast part
         if(point_line_1.x() == point_line_2.x()){return Point_2D(point_line_1.x(), point_to_project.y());}
 
@@ -533,6 +533,29 @@ namespace scls {
         // Get the contact point
         scls::Point_2D contact_point = point_line_1 + line_vector.normalized() * std::cos(angle) * position_to_vector.norm();
         return contact_point;
+    }
+
+    // Returns if a point is in a shape or not
+    bool check_point_in_shape_2d(const std::vector<Point_2D>& points, const Point_2D& point_to_test) {
+        // Check each sides
+        Crossing_Datas_Segment datas;
+        double point_to_test_x = point_to_test.x();
+        double point_to_test_y = point_to_test.y();
+        unsigned int top_collision = 0;
+        for(int i = 0;i<static_cast<int>(points.size() - 1);i++) {
+            datas = check_crossing_segment_2d(point_to_test_x, point_to_test_y, point_to_test_x, point_to_test_y + 1.0, points.at(i).x(), points.at(i).y(), points.at(i + 1).x(), points.at(i + 1).y(), false, true);
+            if(datas.crossed_in_segment) {
+                if(datas.crossing_datas.crossing_y >= point_to_test_y) top_collision++;
+            }
+        }
+        // Check the last border
+        if(static_cast<int>(points.size()) > 1) {
+            datas = check_crossing_segment_2d(point_to_test_x, point_to_test_y, point_to_test_x, point_to_test_y + 1.0, points.at(points.size() - 1).x(), points.at(points.size() - 1).y(), points.at(0).x(), points.at(0).y(), false, true);
+            if(datas.crossed_in_segment) {
+                if(datas.crossing_datas.crossing_y >= point_to_test_y) top_collision++;
+            }
+        }
+        return top_collision % 2 == 1;
     }
 
     // Returns if the point is in a rect

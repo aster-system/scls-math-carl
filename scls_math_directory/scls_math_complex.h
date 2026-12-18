@@ -33,7 +33,7 @@ namespace scls {
         //*********
 
         // Simple fraction constructor
-    	Complex(Double real_part, Double imaginary) : __Field_Element(), a_imaginary(imaginary), a_real(real_part) {};
+    	Complex(Double real_part, Double imaginary) : __Field_Element(), a_imaginary(imaginary), a_real(real_part) {SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
     	Complex(__Fraction_Base real_part, __Fraction_Base imaginary) : Complex(Double(real_part.to_double()), Double(imaginary.to_double())) {};
         Complex(Fraction real_part, Fraction imaginary) : Complex(real_part.to_double(), imaginary.to_double()) {};
         Complex(long long real_part, Fraction imaginary_part) : Complex(Double(real_part), Double(imaginary_part.to_double())) {};
@@ -54,7 +54,7 @@ namespace scls {
         virtual std::shared_ptr<Algebra_Element> new_algebra_element(std::string content) const;
 
         // Type of the object
-        virtual std::string algebra_type() const;
+        virtual std::string algebra_type_name() const;
 
         // Return if the element is a precise algebric element
         virtual bool is_multiplication_neutral() const{return a_real == 1 && a_imaginary == 0;};
@@ -193,6 +193,9 @@ namespace scls {
         // Complex simple attributes
         //
         //*********
+
+        // Needed macro
+        SCLS_MATH_ALGEBRA_ELEMENT_CHILD_PRIVATE
 
         // Imaginary part of the complex
         Double a_imaginary = Double(0);

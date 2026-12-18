@@ -41,11 +41,28 @@ namespace scls {
 	void Formula_Base::Formula_Unknown::set_value(Fraction e){set_value(std::make_shared<Fraction>(e));}
 
 	// Formula operator
-    Algebra_Element::Algebra_Operators formula_operators = Algebra_Element::Algebra_Operators({Algebra_Element::Algebra_Operator("^"), Algebra_Element::Algebra_Operator("/"), Algebra_Element::Algebra_Operator("*"), Algebra_Element::Algebra_Operator("+")}, {Algebra_Element::Algebra_Operator("abs", 1), Algebra_Element::Algebra_Operator("ln", 1), Algebra_Element::Algebra_Operator("exp", 1), Algebra_Element::Algebra_Operator("sqrt", 1), Algebra_Element::Algebra_Operator("cos", 1), Algebra_Element::Algebra_Operator("factorial", 1), Algebra_Element::Algebra_Operator("sin", 1), Algebra_Element::Algebra_Operator("tan", 1)});
+    Algebra_Element::Algebra_Operators formula_operators = Algebra_Element::Algebra_Operators({
+                                                                                              Algebra_Element::Algebra_Operator("^"),
+                                                                                              Algebra_Element::Algebra_Operator("/"),
+                                                                                              Algebra_Element::Algebra_Operator("*"),
+                                                                                              Algebra_Element::Algebra_Operator("+")},
+
+                                                                                              {
+                                                                                              Algebra_Element::Algebra_Operator("abs", 1),
+                                                                                              Algebra_Element::Algebra_Operator("ln", 1),
+                                                                                              Algebra_Element::Algebra_Operator("exp", 1),
+                                                                                              Algebra_Element::Algebra_Operator("sqrt", 1),
+                                                                                              Algebra_Element::Algebra_Operator("cos", 1),
+                                                                                              Algebra_Element::Algebra_Operator("factorial", 1),
+                                                                                              Algebra_Element::Algebra_Operator("sin", 1),
+                                                                                              Algebra_Element::Algebra_Operator("tan", 1),
+                                                                                              Algebra_Element::Algebra_Operator("arctan", 1)
+                                                                                              }
+                                                                                              );
 
     // Type of the object
-    std::string Formula_Base::algebra_type() const{return std::string("formula_base");};
-    std::string Extendable_Formula_Base::algebra_type() const{return std::string("extandable_formula_base");};
+    std::string Formula_Base::algebra_type_name() const{return std::string("formula_base");};
+    std::string Extendable_Formula_Base::algebra_type_name() const{return std::string("extandable_formula_base");};
 
     // Returns a part of the formula
     Extendable_Formula_Base* Extendable_Formula_Base::formula_element(int index){return reinterpret_cast<Extendable_Formula_Base*>(algebra_elements_const().at(index).get());}

@@ -67,8 +67,8 @@ namespace scls {
 		};
 
     	// Boolean constructor
-    	Boolean(){};
-    	Boolean(bool new_value):a_value(new_value){};
+    	Boolean():Boolean(false){};
+    	Boolean(bool new_value):a_value(new_value){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
     	Boolean(std::string unknown_name):Boolean(){new_unknown(unknown_name);};
     	virtual ~Boolean() = default;
 
@@ -108,7 +108,7 @@ namespace scls {
     	virtual std::shared_ptr<Algebra_Element> new_algebra_element(std::string content) const {std::shared_ptr<Boolean> s = std::make_shared<Boolean>(content);s.get()->a_parent=a_this_object;s.get()->a_this_object=s;return s;};
 
     	// Type of the object
-    	virtual std::string algebra_type() const;
+    	virtual std::string algebra_type_name() const;
 
     	// Creates the unknown
     	virtual Algebra_Element::__Algebra_Unknown* create_unknown(){clear();a_unknown = std::make_shared<__Boolean_Unknown>();return a_unknown.get();};
@@ -168,6 +168,10 @@ namespace scls {
         // Getters and setters
         inline bool value() const {return a_value;}
     private:
+
+        // Needed macro
+        SCLS_MATH_ALGEBRA_ELEMENT_CHILD_PRIVATE
+
         // Value of the element
     	bool a_value = false;
     };

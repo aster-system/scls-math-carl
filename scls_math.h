@@ -60,6 +60,7 @@
 #include "scls_math_directory/scls_math_3d_core.h"
 #include "scls_math_directory/scls_math_3d_model.h"
 #include "scls_math_directory/scls_math_3d_physic.h"
+#include "scls_math_directory/scls_math_algebra/scls_math_algebra_matrix_3_3.h"
 #endif // __ASTER_DEV
 
 #endif // SCLS_MATH

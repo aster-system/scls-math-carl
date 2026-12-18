@@ -68,9 +68,9 @@ namespace scls {
 		};
 
         // Formula_Base constructor
-        Formula_Base():Formula_Base_Field(){};
-        Formula_Base(std::shared_ptr<Algebra_Element> e):Formula_Base_Field(e){};
-        Formula_Base(Fraction e):Formula_Base_Field(std::make_shared<Fraction>(e)){};
+        Formula_Base():Formula_Base_Field(){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
+        Formula_Base(std::shared_ptr<Algebra_Element> e):Formula_Base_Field(e){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
+        Formula_Base(Fraction e):Formula_Base_Field(std::make_shared<Fraction>(e)){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
         Formula_Base(std::string unknown_name):Formula_Base(){if(string_is_number(unknown_name)){a_value = std::make_shared<Fraction>(Fraction::from_std_string(unknown_name));}else{new_unknown(unknown_name);}};
 
         // Creates a new formula
@@ -91,7 +91,7 @@ namespace scls {
 
 
         // Type of the object
-        virtual std::string algebra_type() const;
+        virtual std::string algebra_type_name() const;
 
         // Returns the formula as a C++ function
         virtual std::string cpp_type_with_library() const {return "scls::Fraction";};
@@ -174,6 +174,9 @@ namespace scls {
 
     private:
 
+        // Needed macro
+        SCLS_MATH_ALGEBRA_ELEMENT_CHILD_PRIVATE
+
         // Object containing the data for the type of the formula
         std::shared_ptr<Fraction> a_value_for_type = std::make_shared<Fraction>();
     };
@@ -208,9 +211,9 @@ namespace scls {
         };
 
         // Extendable_Formula_Base constructor
-        Extendable_Formula_Base():Formula_Base_Field(){};
-        Extendable_Formula_Base(std::shared_ptr<Algebra_Element> e):Formula_Base_Field(e){};
-        Extendable_Formula_Base(Extendable_Fraction e):Formula_Base_Field(std::make_shared<Extendable_Fraction>(e)){};
+        Extendable_Formula_Base():Formula_Base_Field(){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
+        Extendable_Formula_Base(std::shared_ptr<Algebra_Element> e):Formula_Base_Field(e){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
+        Extendable_Formula_Base(Extendable_Fraction e):Formula_Base_Field(std::make_shared<Extendable_Fraction>(e)){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
         Extendable_Formula_Base(std::string unknown_name):Extendable_Formula_Base(){if(string_is_number(unknown_name)){a_value = std::make_shared<Extendable_Fraction>(Fraction::from_std_string(unknown_name));}else{new_unknown(unknown_name);}};
 
         // Creates a new formula
@@ -230,7 +233,7 @@ namespace scls {
         virtual std::shared_ptr<Extendable_Formula_Base> new_formula(std::string content) const {std::shared_ptr<Extendable_Formula_Base> s = std::make_shared<Extendable_Formula_Base>(content);s.get()->a_parent=a_this_object;s.get()->a_this_object=s;return s;};
 
         // Type of the object
-        virtual std::string algebra_type() const;
+        virtual std::string algebra_type_name() const;
 
         // Returns the formula as a C++ function
         virtual std::string cpp_type_with_library() const {return "scls::Extendable_Fraction";};
@@ -285,6 +288,9 @@ namespace scls {
         template <typename T> T* value() const {return reinterpret_cast<T*>(algebra_value());};
 
     private:
+
+        // Needed macro
+        SCLS_MATH_ALGEBRA_ELEMENT_CHILD_PRIVATE
 
         // Object containing the data for the type of the formula
         std::shared_ptr<Extendable_Fraction> a_value_for_type = std::make_shared<Extendable_Fraction>();

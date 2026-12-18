@@ -158,9 +158,9 @@ namespace scls {
         //*********
 
         // Returns the datas point of two crossing lines
-        Crossing_Datas __check_crossing(const Point* first_point, const Point* second_point, const Point* third_point, const Point* fourth_point) {return scls::check_crossing(first_point->x(), first_point->z(), second_point->x(), second_point->z(), third_point->x(), third_point->z(), fourth_point->x(), fourth_point->z());}
+        Crossing_Datas __check_crossing(const Point* first_point, const Point* second_point, const Point* third_point, const Point* fourth_point) {return scls::check_crossing_2d(first_point->x(), first_point->z(), second_point->x(), second_point->z(), third_point->x(), third_point->z(), fourth_point->x(), fourth_point->z());}
         // Returns the datas point of two crossing segments
-        Crossing_Datas_Segment __check_crossing_segment(const Point* first_point, const Point* second_point, const Point* third_point, const Point* fourth_point, bool check_first_and_second_point, bool check_third_and_fourth_point) {return scls::check_crossing_segment(first_point->x(), first_point->z(), second_point->x(), second_point->z(), third_point->x(), third_point->z(), fourth_point->x(), fourth_point->z(), check_first_and_second_point, check_third_and_fourth_point);}
+        Crossing_Datas_Segment __check_crossing_segment(const Point* first_point, const Point* second_point, const Point* third_point, const Point* fourth_point, bool check_first_and_second_point, bool check_third_and_fourth_point) {return scls::check_crossing_segment_2d(first_point->x(), first_point->z(), second_point->x(), second_point->z(), third_point->x(), third_point->z(), fourth_point->x(), fourth_point->z(), check_first_and_second_point, check_third_and_fourth_point);}
         Crossing_Datas_Segment __check_crossing_segment(const std::shared_ptr<Point>& first_point, const std::shared_ptr<Point>& second_point, const std::shared_ptr<Point>& third_point, const std::shared_ptr<Point>& fourth_point, bool check_first_and_second_point, bool check_third_and_fourth_point) {return __check_crossing_segment(first_point.get(), second_point.get(), third_point.get(), fourth_point.get(), check_first_and_second_point, check_third_and_fourth_point);}
 
         // Returns if a point is in a set of point
@@ -169,14 +169,14 @@ namespace scls {
             Crossing_Datas_Segment datas;
             unsigned int top_collision = 0;
             for(int i = 0;i<static_cast<int>(points.size() - 1);i++) {
-                datas = scls::check_crossing_segment(point_to_test_x, point_to_test_y, point_to_test_x, point_to_test_y + 1.0, points.at(i).get()->x(), points.at(i).get()->z(), points.at(i + 1).get()->x(), points.at(i + 1).get()->z(), false, true);
+                datas = scls::check_crossing_segment_2d(point_to_test_x, point_to_test_y, point_to_test_x, point_to_test_y + 1.0, points.at(i).get()->x(), points.at(i).get()->z(), points.at(i + 1).get()->x(), points.at(i + 1).get()->z(), false, true);
                 if(datas.crossed_in_segment) {
                     if(datas.crossing_datas.crossing_y >= point_to_test_y) top_collision++;
                 }
             }
             // Check the last border
             if(last_point_is_first_point && static_cast<int>(points.size()) > 1) {
-                datas = scls::check_crossing_segment(point_to_test_x, point_to_test_y, point_to_test_x, point_to_test_y + 1.0, points[points.size() - 1].get()->x(), points[points.size() - 1].get()->z(), points[0].get()->x(), points[0].get()->z(), false, true);
+                datas = scls::check_crossing_segment_2d(point_to_test_x, point_to_test_y, point_to_test_x, point_to_test_y + 1.0, points[points.size() - 1].get()->x(), points[points.size() - 1].get()->z(), points[0].get()->x(), points[0].get()->z(), false, true);
                 if(datas.crossed_in_segment) {
                     if(datas.crossing_datas.crossing_y >= point_to_test_y) top_collision++;
                 }
@@ -1603,6 +1603,20 @@ namespace scls {
         std::shared_ptr<Face> regular_polygon(unsigned short side_number){return regular_polygon(side_number, side_number, 0, true, true, 0);}
 
         // Returns a face which make a simple regular polygon in 3D
+        std::shared_ptr<Solid> regular_polygon_3d_full_texture_by_face(unsigned short side_number, unsigned short needed_side_number, int side_start){
+            // Create the base faces
+            std::shared_ptr<Face> face_1 = regular_polygon(side_number, needed_side_number, side_start, true, true, 0.5); face_1.get()->set_normal_y(1);
+            std::shared_ptr<Face> face_2 = regular_polygon(side_number, needed_side_number, side_start, true, true, -0.5); face_2.get()->set_normal_y(-1);
+
+            // Create the solid
+            std::shared_ptr<Solid> to_return = Solid::new_solid_object();
+            to_return.get()->add_face("top", face_1, to_return);
+            to_return.get()->add_face("bottom", face_2, to_return);
+            to_return.get()->fill_faces_point_by_point(face_1, face_2, to_return);
+
+            return to_return;
+        }
+        std::shared_ptr<Solid> regular_polygon_3d_full_texture_by_face(unsigned short side_number){return regular_polygon_3d_full_texture_by_face(side_number, side_number, 0);}
         std::shared_ptr<Solid> regular_polygon_3d(unsigned short side_number, unsigned short needed_side_number, int side_start){
             // Create the base faces
             std::shared_ptr<Face> face_1 = regular_polygon(side_number, needed_side_number, side_start, true, true, 0.5); face_1.get()->set_normal_y(1);
@@ -1675,6 +1689,134 @@ namespace scls {
             }
 
             return to_return;
+        }
+
+        // Returns a sphere with a cylindrical projection
+        std::shared_ptr<scls::model_maker::Solid> sphere_cylindrical() {
+            // Needed datas
+            int demi_height = 50;
+
+            // Create the solid
+            std::shared_ptr<scls::model_maker::Solid> s_shared_ptr = scls::model_maker::Solid::new_solid_object();
+            scls::model_maker::Solid* s = s_shared_ptr.get();
+
+            // Middle face
+            std::shared_ptr<scls::model_maker::Face> middle_face = scls::model_maker::regular_polygon(20, 20, 0, true, true, 0);middle_face.get()->set_normal_y(1);
+            middle_face.get()->set_parent(s_shared_ptr);
+
+            // Other faces
+            double current_texture_y = 0;
+            std::shared_ptr<scls::model_maker::Face> last_bottom_face = middle_face;
+            std::shared_ptr<scls::model_maker::Face> last_top_face = middle_face;
+            for(int i = 1;i<demi_height;i++) {
+                double proportion = static_cast<double>(i) / static_cast<double>(demi_height - 1);
+                double needed_scale = std::cos(proportion * half_pi);
+                double needed_y = std::sin(proportion * half_pi) / 2.0;
+
+                // texture
+                double current_texture_height = ((1.0 / static_cast<double>(demi_height - 1)) / 2.0);
+
+                // Bottom
+                std::shared_ptr<scls::model_maker::Face> face_bottom = scls::model_maker::regular_polygon(20, 20, 0, true, true, -needed_y);face_bottom.get()->set_normal_y(1);
+                face_bottom.get()->set_parent(s_shared_ptr);face_bottom.get()->set_scale_x(needed_scale);face_bottom.get()->set_scale_z(needed_scale);
+                s->fill_faces_point_by_point_one_texture(last_bottom_face, face_bottom, 0, (0.5 - current_texture_height) - current_texture_y, 1, current_texture_height, true, s_shared_ptr);
+                last_bottom_face = face_bottom;
+
+                // Top
+                std::shared_ptr<scls::model_maker::Face> face_top = scls::model_maker::regular_polygon(20, 20, 0, true, true, needed_y);face_top.get()->set_normal_y(1);
+                face_top.get()->set_parent(s_shared_ptr);face_top.get()->set_scale_x(needed_scale);face_top.get()->set_scale_z(needed_scale);
+                s->fill_faces_point_by_point_one_texture(last_top_face, face_top, 0, (0.5) + current_texture_y, 1, current_texture_height, s_shared_ptr);
+                last_top_face = face_top;
+
+                // Final
+                current_texture_y += current_texture_height;
+            }
+
+            return s_shared_ptr;
+        }
+        std::shared_ptr<scls::model_maker::Solid> sphere_half_full_cylindrical() {
+            // Needed datas
+            int demi_height = 50;
+
+            // Create the solid
+            std::shared_ptr<scls::model_maker::Solid> s_shared_ptr = scls::model_maker::Solid::new_solid_object();
+            scls::model_maker::Solid* s = s_shared_ptr.get();
+
+            // Middle face
+            std::shared_ptr<scls::model_maker::Face> middle_face = scls::model_maker::regular_polygon(20, 20, 0, true, true, -0.5);middle_face.get()->set_normal_y(1);
+            middle_face.get()->set_parent(s_shared_ptr);s->add_face("bottom", middle_face);
+
+            // Other faces
+            double current_texture_y = 0;
+            std::shared_ptr<scls::model_maker::Face> last_top_face = middle_face;
+            for(int i = 1;i<demi_height;i++) {
+                double proportion = static_cast<double>(i) / static_cast<double>(demi_height - 1);
+                double needed_scale = std::cos(proportion * half_pi);
+                double needed_y = -0.5 + std::sin(proportion * half_pi);
+
+                // texture
+                double current_texture_height = ((1.0 / static_cast<double>(demi_height - 1)) / 2.0);
+
+                // Top
+                std::shared_ptr<scls::model_maker::Face> face_top = scls::model_maker::regular_polygon(20, 20, 0, true, true, needed_y);face_top.get()->set_normal_y(1);
+                face_top.get()->set_parent(s_shared_ptr);face_top.get()->set_scale_x(needed_scale);face_top.get()->set_scale_z(needed_scale);
+                s->fill_faces_point_by_point_one_texture(last_top_face, face_top, 0, (0.5) + current_texture_y, 1, current_texture_height, s_shared_ptr);
+                last_top_face = face_top;
+
+                // Final
+                current_texture_y += current_texture_height;
+            }
+
+            return s_shared_ptr;
+        }
+        std::shared_ptr<scls::model_maker::Solid> sphere_half_with_width_cylindrical(double width) {
+            // Needed datas
+            int demi_height = 50;
+
+            // Create the solid
+            std::shared_ptr<scls::model_maker::Solid> s_shared_ptr = scls::model_maker::Solid::new_solid_object();
+            scls::model_maker::Solid* s = s_shared_ptr.get();
+
+            // Middle face
+            std::shared_ptr<scls::model_maker::Face> middle_face = scls::model_maker::regular_polygon(20, 20, 0, true, true, -0.5);middle_face.get()->set_normal_y(1);
+            std::shared_ptr<scls::model_maker::Face> middle_face_bottom = scls::model_maker::regular_polygon(20, 20, 0, true, true, -0.5);
+            middle_face_bottom.get()->set_scale_x(width);middle_face_bottom.get()->set_scale_z(width);middle_face_bottom.get()->set_normal_y(1);
+            middle_face.get()->set_parent(s_shared_ptr);middle_face_bottom.get()->set_parent(s_shared_ptr);
+
+            // Bottom face
+            double bottom_current_texture_y = 0;
+            s->fill_faces_point_by_point_one_texture(middle_face, middle_face_bottom, 0, (0.5) + bottom_current_texture_y, 1, 0.5, s_shared_ptr);
+
+            // Other faces
+            double current_texture_y = 0;
+            std::shared_ptr<scls::model_maker::Face> last_to_bottom_face = middle_face;
+            std::shared_ptr<scls::model_maker::Face> last_to_top_face = middle_face;
+            for(int i = 1;i<demi_height;i++) {
+                double proportion = static_cast<double>(i) / static_cast<double>(demi_height - 1);
+                double needed_scale = std::cos(proportion * half_pi);
+                double needed_y = -0.5 + std::sin(proportion * half_pi);
+
+                // texture
+                double current_texture_height = ((1.0 / static_cast<double>(demi_height - 1)) / 2.0);
+
+                // To the top
+                std::shared_ptr<scls::model_maker::Face> face_to_top = scls::model_maker::regular_polygon(20, 20, 0, true, true, needed_y);face_to_top.get()->set_normal_y(1);
+                face_to_top.get()->set_parent(s_shared_ptr);face_to_top.get()->set_scale_x(needed_scale);face_to_top.get()->set_scale_z(needed_scale);
+                s->fill_faces_point_by_point_one_texture(last_to_top_face, face_to_top, 0, (0.5) + current_texture_y, 1, current_texture_height, s_shared_ptr);
+                last_to_top_face = face_to_top;
+
+                // To the botom
+                double needed_y_to_bottom = -0.5 + std::sin(proportion * half_pi) * width;
+                std::shared_ptr<scls::model_maker::Face> face_to_bottom = scls::model_maker::regular_polygon(20, 20, 0, true, true, needed_y_to_bottom);face_to_bottom.get()->set_normal_y(1);
+                face_to_bottom.get()->set_parent(s_shared_ptr);face_to_bottom.get()->set_scale_x(needed_scale * width);face_to_bottom.get()->set_scale_z(needed_scale * width);
+                s->fill_faces_point_by_point_one_texture(last_to_bottom_face, face_to_bottom, 0, (0.5) + current_texture_y, 1, current_texture_height, s_shared_ptr);
+                last_to_bottom_face = face_to_bottom;
+
+                // Final
+                current_texture_y += current_texture_height;
+            }
+
+            return s_shared_ptr;
         }
     }
 }

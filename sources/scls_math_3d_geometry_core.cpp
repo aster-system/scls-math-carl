@@ -52,21 +52,36 @@ namespace scls {
     }
     double Point_3D::rotation_y() {return vector_2d_angle(Point_2D(a_x, a_z));}
 
+    // Transform_Object_3D constructor
+    Transform_Object_3D::Transform_Object_3D(){};
+    Transform_Object_3D::Transform_Object_3D(Point_3D point_3d):a_position(point_3d){};
+    Transform_Object_3D::~Transform_Object_3D(){if(a_parent.get() != 0) a_parent.get()->remove_child(this);};
+
+    // Soft-resets the transform
+    void Transform_Object_3D::soft_reset(){a_moved_during_this_frame = false;};
+
+    // Adds a children
+    void Transform_Object_3D::add_child(std::shared_ptr<Transform_Object_3D> children_to_add) {a_children.push_back(children_to_add);};
+    // Removes a children
+    void Transform_Object_3D::remove_child(Transform_Object_3D* children_to_remove){for(int i = 0;i<static_cast<int>(a_children.size());i++){if(a_children[i].lock().get() ==children_to_remove)a_children.erase(a_children.begin()+i,a_children.begin()+i+1);}};
+    void Transform_Object_3D::remove_child(std::shared_ptr<Transform_Object_3D> children_to_remove){for(int i = 0;i<static_cast<int>(a_children.size());i++){if(a_children[i].lock().get()==children_to_remove.get())a_children.erase(a_children.begin()+i,a_children.begin()+i+1);}};
+
     // Absolute position handling
     // Returns the absolute X position
 	Point_3D Transform_Object_3D::absolute_position() const{return Point_3D(absolute_x(), absolute_y(), absolute_z());}
     double Transform_Object_3D::absolute_x() const {if(parent() == 0){return x();}return parent()->absolute_x() + a_real_local_parent_x;};
     double Transform_Object_3D::absolute_y() const {if(parent() == 0){return y();}return parent()->absolute_y() + a_real_local_parent_y;};
     double Transform_Object_3D::absolute_z() const {if(parent() == 0){return z();}return parent()->absolute_z() + a_real_local_parent_z;};
-    //double Transform_Object_3D::absolute_x() const {if(parent() == 0){return x();}return parent()->absolute_x() + x() * parent()->absolute_scale_x();};
-    //double Transform_Object_3D::absolute_y() const {if(parent() == 0){return y();}return parent()->absolute_y() + y() * parent()->absolute_scale_y();};
-    //double Transform_Object_3D::absolute_z() const {if(parent() == 0){return z();}return parent()->absolute_z() + z() * parent()->absolute_scale_z();};
 
     // Absolute velocity handling
     Point_3D Transform_Object_3D::absolute_velocity() const{return Point_3D(absolute_velocity_x(), absolute_velocity_y(), absolute_velocity_z());}
     double Transform_Object_3D::absolute_velocity_x() const{if(parent() == 0){return velocity_x();}return parent()->absolute_velocity_x() + a_real_local_parent_velocity_x;};
     double Transform_Object_3D::absolute_velocity_y() const{if(parent() == 0){return velocity_y();}return parent()->absolute_velocity_y() + a_real_local_parent_velocity_y;};
     double Transform_Object_3D::absolute_velocity_z() const{if(parent() == 0){return velocity_z();}return parent()->absolute_velocity_z() + a_real_local_parent_velocity_z;};
+
+    // Convert a local position to a absolute position
+    Point_3D Transform_Object_3D::absolute_position_to_local_position(Point_3D absolute){return (absolute - absolute_position()) / absolute_scale();} // TEMP
+    Point_3D Transform_Object_3D::local_position_to_absolute_position(Point_3D local) {return absolute_position() + x_vector() * local.x() * absolute_scale_x() + y_vector() * local.y() * absolute_scale_y() + z_vector() * local.z() * absolute_scale_z();}
 
     // Extremums
     // TO OPTIMISE
@@ -78,6 +93,7 @@ namespace scls {
     double Transform_Object_3D::min_absolute_z() const {Point_3D absolute_max = absolute_scale()/2.0;absolute_max.rotate(absolute_rotation());return absolute_z() - absolute_max.z();};
 
     // Precise next movement
+    Point_3D Transform_Object_3D::absolute_position_next() const {if(parent() == 0){return position_next();}return parent()->absolute_position_next() + position_next() * parent()->absolute_scale();}
     double Transform_Object_3D::max_absolute_x_next() const {return max_absolute_x() + next_movement_x();};
     double Transform_Object_3D::max_absolute_y_next() const {return max_absolute_y() + next_movement_y();};
     double Transform_Object_3D::max_absolute_z_next() const {return max_absolute_z() + next_movement_z();};

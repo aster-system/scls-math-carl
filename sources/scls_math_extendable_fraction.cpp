@@ -30,12 +30,12 @@
 
 namespace scls {
     // Extendable_Fraction constructor
-    Extendable_Fraction::Extendable_Fraction(){};
+    Extendable_Fraction::Extendable_Fraction(){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
     Extendable_Fraction::Extendable_Fraction(double f):Extendable_Fraction(Fraction::from_double(f)){}
     Extendable_Fraction::Extendable_Fraction(Fraction f):Extendable_Fraction(f.numerator(), f.denominator()){}
-    Extendable_Fraction::Extendable_Fraction(Extendable_Int value):a_numerator(value){};
-    Extendable_Fraction::Extendable_Fraction(int64_t numerator, int64_t denominator):a_denominator(denominator),a_numerator(numerator){};
-    Extendable_Fraction::Extendable_Fraction(Extendable_Int numerator, Extendable_Int denominator):a_denominator(denominator),a_numerator(numerator){};
+    Extendable_Fraction::Extendable_Fraction(Extendable_Int value):a_numerator(value){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
+    Extendable_Fraction::Extendable_Fraction(int64_t numerator, int64_t denominator):a_denominator(denominator),a_numerator(numerator){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
+    Extendable_Fraction::Extendable_Fraction(Extendable_Int numerator, Extendable_Int denominator):a_denominator(denominator),a_numerator(numerator){SCLS_MATH_ALGEBRA_ELEMENT_CHILD_CONSTRUCTOR};
 
     // Add two fractions
     void Extendable_Fraction::add(Extendable_Fraction* other) {
@@ -59,6 +59,9 @@ namespace scls {
 
         (*this) = modified;
     }
+
+    // Type of the object
+    std::string Extendable_Fraction::algebra_type_name() const{return std::string("extendable_fraction");};
 
     // Divide two fractions
     void Extendable_Fraction::divide(Extendable_Fraction* other) {

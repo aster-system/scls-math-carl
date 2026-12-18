@@ -52,7 +52,7 @@ namespace scls {
         virtual std::shared_ptr<Algebra_Element> new_algebra_element(std::string content) const{std::shared_ptr<Extendable_Fraction> to_return = std::make_shared<Extendable_Fraction>(scls::Fraction::from_std_string(content));return to_return;};
 
         // Type of the object
-        virtual std::string algebra_type() const{return std::string("extendable_fraction");};
+        virtual std::string algebra_type_name() const;
 
         // Return if the element is a precise algebric element
         virtual bool is_addition_neutral() const {return a_numerator.is_null();};
@@ -109,6 +109,10 @@ namespace scls {
         inline Extendable_Int numerator() const {return a_numerator;};
 
     private:
+
+        // Needed macro
+        SCLS_MATH_ALGEBRA_ELEMENT_CHILD_PRIVATE
+
         // Numerator and denominator
         Extendable_Int a_denominator = 1;
         Extendable_Int a_numerator = 0;

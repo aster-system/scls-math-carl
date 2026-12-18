@@ -77,6 +77,11 @@ namespace scls {
 	// Algebra_Element destructor
 	Algebra_Element::~Algebra_Element(){}
 
+	// Number total of types
+	int algebra_type_number_variable = 1;
+    void Algebra_Element::add_algebra_type(){algebra_type_number_variable++;};
+    int Algebra_Element::algebra_type_number(){return algebra_type_number_variable;};
+
 	// Clears the object
 	void Algebra_Element::clear(){a_elements.clear();a_operator = std::string();a_unknown.reset();}
 

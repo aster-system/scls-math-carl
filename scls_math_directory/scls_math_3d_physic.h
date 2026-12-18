@@ -26,6 +26,7 @@
 
 // Include the good header file
 #include "scls_math_3d_core.h"
+#include "scls_math_algebra/scls_math_algebra_matrix_3_3.h"
 
 // The namespace "scls" is used to simplify the all.
 namespace scls {
@@ -79,13 +80,10 @@ namespace scls {
                 std::weak_ptr<Collision_Event> a_other_collision_event;
             };
 
-            // Datas for a circle collision
-            struct Collision_Event_Circle : public Collision_Event {
-                // Collision_Circle constructor
-                Collision_Event_Circle(std::weak_ptr<Collision_3D> collision_parent):Collision_Event(collision_parent){type = Collision_Type_3D::CT_3D_Sphere;};
-
-                // Angle of the collision
-                double angle;
+            // Datas for a sphere-sphere collision
+            struct Collision_Event_Sphere_Sphere : public Collision_Event {
+                // Collision_Event_Sphere_Sphere constructor
+                Collision_Event_Sphere_Sphere(std::weak_ptr<Collision_3D> collision_parent);
             };
 
             // Datas for a rect collision
@@ -139,6 +137,8 @@ namespace scls {
             double min_absolute_x_next() const;
             double min_absolute_y_next() const;
             double min_absolute_z_next() const;
+            const std::vector<Point_3D>& points_const() const;
+            const std::vector<Point_2D>& points_2d_const() const;
             scls::Point_3D position_next() const;
             void set_type(Collision_Type_3D new_type);
             void set_x_1(scls::Fraction new_x_1);
@@ -162,6 +162,9 @@ namespace scls {
             // Two points (needed for lines)
             scls::Fraction a_x_1 = 0;scls::Fraction a_y_1 = 0;
             scls::Fraction a_x_2 = 0;scls::Fraction a_y_2 = 0;
+            // All points (needed for faces)
+            std::vector<Point_3D> a_points;
+            std::vector<Point_2D> a_points_2d;
         };
 
         // Physic case
@@ -178,6 +181,7 @@ namespace scls {
 
         // Physic_Object_3D constructor
         Physic_Object_3D(std::weak_ptr<Transform_Object_3D> attached_transform):a_attached_transform(attached_transform){};
+        virtual ~Physic_Object_3D() = default;
 
         // Deletes the object
         void delete_object();
@@ -210,7 +214,7 @@ namespace scls {
 
         // Moves the object
         inline void update_move(){Transform_Object_3D* t=a_attached_transform.lock().get();t->add_x(next_movement_x());t->add_y(next_movement_y());t->add_z(next_movement_z());};
-        inline void update_rotation(){Transform_Object_3D* t=a_attached_transform.lock().get();t->rotate(Point_3D(t->angular_velocity_x() * delta_time().to_double(), t->angular_velocity_y() * delta_time().to_double(), 0));};
+        inline void update_rotation(){Transform_Object_3D* t=a_attached_transform.lock().get();t->rotate(Point_3D(t->angular_velocity_x() * delta_time(), t->angular_velocity_y() * delta_time(), 0));};
         inline void update(){update_move();update_rotation();};
 
         // Physic
@@ -239,7 +243,7 @@ namespace scls {
         inline scls::Transform_Object_3D* attached_transform()const{return a_attached_transform.lock().get();};
         inline std::vector<std::shared_ptr<Collision_3D>>& collisions(){return a_collisions;};
         inline std::vector<std::shared_ptr<Collision_3D::Collision_Event>>& current_collisions_results(){return a_current_collisions_results;};
-        inline scls::Fraction delta_time() const {return a_delta_time;};
+        inline double delta_time() const {return a_delta_time;};
         inline bool ignore_dynamic_collisions() const {return a_ignore_dynamic_collisions;};
         inline bool is_static() const {return a_static;};
         inline bool loaded_in_map() const {return a_loaded_in_map;};
@@ -248,7 +252,7 @@ namespace scls {
         inline scls::Point_3D position() const {return a_attached_transform.lock().get()->position();};
         inline double restitution() const {return a_restitution;};
         inline bool save_to_xml_text() const {return a_save_to_xml_text;};
-        inline void set_delta_time(scls::Fraction new_delta_time){a_delta_time = new_delta_time;attached_transform()->set_delta_time(new_delta_time);for(int i = 0;i<static_cast<int>(a_collisions.size());i++){a_collisions.at(i).get()->attached_transform()->set_delta_time(new_delta_time);}};
+        inline void set_delta_time(double new_delta_time){a_delta_time = new_delta_time;attached_transform()->set_delta_time(new_delta_time);for(int i = 0;i<static_cast<int>(a_collisions.size());i++){a_collisions.at(i).get()->attached_transform()->set_delta_time(new_delta_time);}};
         inline void set_ignore_dynamic_collisions(bool new_ignore_dynamic_collisions){a_ignore_dynamic_collisions = new_ignore_dynamic_collisions;};
         inline void set_loaded_in_map(bool new_loaded_map){a_loaded_in_map = new_loaded_map;};
         inline void set_mass(double new_mass){a_mass = new_mass;};
@@ -263,8 +267,8 @@ namespace scls {
         inline scls::Point_3D velocity() const {return a_attached_transform.lock().get()->velocity();};
         inline double velocity_x() {return velocity().x();};
         inline double velocity_y() {return velocity().y();};
-        inline scls::Fraction x() {return attached_transform()->x();};
-        inline scls::Fraction y() {return attached_transform()->y();};
+        inline double x() {return attached_transform()->x();};
+        inline double y() {return attached_transform()->y();};
     private:
         // Attached object
         std::weak_ptr<scls::Transform_Object_3D> a_attached_transform;
@@ -276,7 +280,7 @@ namespace scls {
         std::weak_ptr<Physic_Object_3D> a_this_object;
 
         // Delta time of the object
-        scls::Fraction a_delta_time = scls::Fraction(1, 100);
+        double a_delta_time = 0.01;
         // If the dynamic collision should be ignored or not
         bool a_ignore_dynamic_collisions = false;
         // If the object is loaded in the map
@@ -306,13 +310,13 @@ namespace scls {
         // Class representating a physic engine
     public:
         // Physic_Engine_3D constructor
-        Physic_Engine_3D(){};
+        Physic_Engine_3D();
 
         // Clears the physic engine
-        void clear(){a_physic_map.clear();a_physic_objects.clear();a_physic_map_start_x=0;a_physic_map_start_y=0;};
+        void clear();
 
         // Adds a physic object
-        void add_physic_object(std::shared_ptr<Physic_Object_3D> new_object){a_physic_objects.push_back(new_object);}
+        void add_physic_object(std::shared_ptr<Physic_Object_3D> new_object);
         // Deletes the physic in a case
         void delete_physic_object_case(Physic_Object_3D* to_delete);
         // Loads 100 X 100 physic map
@@ -325,7 +329,7 @@ namespace scls {
         std::vector<std::shared_ptr<Physic_Object_3D>> physic_objects_in_rect(double x, double y, double width, double height);
 
         // Raycasts the map
-        struct Raycast_Result{std::shared_ptr<Collision_3D::Collision_Event> collision;Collision_3D::Collision_Event* collision_event(){return collision.get();};Point_3D position;};;
+        struct Raycast_Result{std::shared_ptr<Collision_3D::Collision_Event> collision;Collision_3D::Collision_Event* collision_event(){return collision.get();};Point_3D position;};
         Raycast_Result raycast(double x_start, double y_start, double x_direction, double y_direction, double distance);
 
         // Soft reset the engine
